@@ -88,7 +88,15 @@ class ShortsActivity : AppCompatActivity() {
         items.addAll(ShortsFeed.items)
         source = ShortsFeed.source ?: ShortsSource.forTopic(null)
 
-        player = ExoPlayer.Builder(this).build().apply {
+        player = ExoPlayer.Builder(this)
+            // Start as soon as a little is buffered: Shorts are tiny, waiting for the default 2.5 s feels slow.
+            .setLoadControl(
+                androidx.media3.exoplayer.DefaultLoadControl.Builder()
+                    .setBufferDurationsMs(4_000, 20_000, 300, 800)
+                    .setPrioritizeTimeOverSizeThresholds(true)
+                    .build()
+            )
+            .build().apply {
             repeatMode = Player.REPEAT_MODE_ONE
             playWhenReady = true
         }
@@ -169,6 +177,7 @@ class ShortsActivity : AppCompatActivity() {
             }
         }
         current = pos
+        prefetchAround(pos)
         player.stop()
         player.clearMediaItems()
         val holder = currentHolder() ?: run { list.post { playAt(pos) }; return }
@@ -210,6 +219,28 @@ class ShortsActivity : AppCompatActivity() {
         val audio = c.defaultAudioTrack()?.best ?: c.audioTracks.firstOrNull()?.best
             ?: return src(video.content)
         return MergingMediaSource(src(video.content), src(audio.content))
+    }
+
+    private val prefetched = HashSet<String>()
+
+    /** Resolve the next videos' streams in the background so swiping starts them at once. */
+    private fun prefetchAround(pos: Int) {
+        for (i in pos + 1..pos + 3) {
+            val url = items.getOrNull(i)?.url ?: continue
+            if (!prefetched.add(url)) continue
+            lifecycleScope.launch {
+                runCatching {
+                    val c = StreamCatalog(YtRepository.streamInfo(url))
+                    // Warm the connection: fetch the first bytes so the CDN is ready.
+                    val u = c.muxed.filter { it.effectiveHeight() <= 720 }.maxByOrNull { it.effectiveHeight() }?.content
+                        ?: c.videoOnly.firstOrNull()?.content
+                    if (u != null) kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                        val req = okhttp3.Request.Builder().url(u).header("Range", "bytes=0-65535").build()
+                        warmClient.newCall(req).execute().use { it.body?.bytes() }
+                    }
+                }
+            }
+        }
     }
 
     private fun bindDetails(h: ShortsAdapter.VH, c: StreamCatalog) {
@@ -339,6 +370,11 @@ class ShortsActivity : AppCompatActivity() {
 
     companion object {
         private const val EXTRA_START = "start"
+        private val warmClient by lazy {
+            okhttp3.OkHttpClient.Builder()
+                .callTimeout(8, java.util.concurrent.TimeUnit.SECONDS)
+                .build()
+        }
         const val ACT_LIKE = 0
         const val ACT_COMMENT = 1
         const val ACT_SAVE = 2
