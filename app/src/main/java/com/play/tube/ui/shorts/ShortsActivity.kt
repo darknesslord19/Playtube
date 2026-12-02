@@ -293,6 +293,28 @@ class ShortsActivity : AppCompatActivity() {
         }
     }
 
+    /** TV remote / keyboard: up-down switches video, center pauses. */
+    override fun onKeyDown(keyCode: Int, event: android.view.KeyEvent?): Boolean {
+        when (keyCode) {
+            android.view.KeyEvent.KEYCODE_DPAD_DOWN, android.view.KeyEvent.KEYCODE_CHANNEL_DOWN -> step(1)
+            android.view.KeyEvent.KEYCODE_DPAD_UP, android.view.KeyEvent.KEYCODE_CHANNEL_UP -> step(-1)
+            android.view.KeyEvent.KEYCODE_DPAD_CENTER, android.view.KeyEvent.KEYCODE_ENTER,
+            android.view.KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE -> {
+                if (player.playWhenReady) player.pause() else player.play()
+                currentHolder()?.paused?.isVisible = !player.playWhenReady
+            }
+            else -> return super.onKeyDown(keyCode, event)
+        }
+        return true
+    }
+
+    private fun step(delta: Int) {
+        val target = (current + delta).coerceIn(0, (items.size - 1).coerceAtLeast(0))
+        if (target == current) return
+        list.smoothScrollToPosition(target)
+        list.postDelayed({ if (current != target) playAt(target); if (target >= items.size - 3) loadMore() }, 350)
+    }
+
     override fun onPause() {
         super.onPause()
         player.pause()

@@ -82,7 +82,9 @@ class PlayTubeApp : Application(), ImageLoaderFactory {
                 if (started == 0) handler.postDelayed(hide, 2000L)
             }
 
-            override fun onActivityCreated(a: android.app.Activity, s: android.os.Bundle?) {}
+            override fun onActivityCreated(a: android.app.Activity, s: android.os.Bundle?) {
+                runCatching { com.play.tube.tv.TvSupport.attach(a) }
+            }
             override fun onActivityResumed(a: android.app.Activity) {}
             override fun onActivityPaused(a: android.app.Activity) {}
             override fun onActivitySaveInstanceState(a: android.app.Activity, s: android.os.Bundle) {}

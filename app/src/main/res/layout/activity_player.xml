@@ -382,6 +382,20 @@
                     </LinearLayout>
 
                     <LinearLayout
+                        android:id="@+id/actionCast"
+                        style="@style/ActionPill">
+
+                        <ImageView
+                            style="@style/ActionPillIcon"
+                            android:src="@drawable/ic_ln_cast"
+                            app:tint="@color/on_surface" />
+
+                        <TextView
+                            style="@style/ActionPillText"
+                            android:text="TV'de oynat" />
+                    </LinearLayout>
+
+                    <LinearLayout
                         android:id="@+id/actionDownload"
                         style="@style/ActionPill">
 

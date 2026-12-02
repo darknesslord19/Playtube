@@ -191,6 +191,10 @@ dependencies {
     implementation("androidx.media3:media3-ui:$media3Version")
     implementation("androidx.media3:media3-session:$media3Version")
 
+    // "TV'de oynat" (Chromecast / Google TV)
+    implementation("com.google.android.gms:play-services-cast-framework:21.5.0")
+    implementation("androidx.mediarouter:mediarouter:1.7.0")
+
     // Crash reporting: local and Firebase-free — crash logs are written to
     // a "PlayTube" folder on the user's device (see util/CrashReporter.kt).
     // Firebase Crashlytics was removed because google-services.json (which
