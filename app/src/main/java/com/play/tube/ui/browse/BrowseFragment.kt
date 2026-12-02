@@ -73,6 +73,15 @@ class BrowseFragment : Fragment() {
         return binding.root
     }
 
+    private var shortsAdapter: com.play.tube.ui.shorts.ShortsGridAdapter? = null
+
+    private fun listAdapter(): RecyclerView.Adapter<*> =
+        if (mode == MODE_SHORTS) shortsAdapter ?: adapter else adapter
+
+    private fun submit(list: List<VideoUiModel>) {
+        if (mode == MODE_SHORTS) shortsAdapter?.submitList(list) else adapter.submitList(list)
+    }
+
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
         super.onViewCreated(view, savedInstanceState)
         val b = binding
@@ -88,16 +97,23 @@ class BrowseFragment : Fragment() {
                 )
             } else PlayerActivity.start(requireContext(), model)
         })
-        val layoutManager = GridLayoutManager(requireContext(), Layouts.videoSpan(requireContext()))
+        shortsAdapter = com.play.tube.ui.shorts.ShortsGridAdapter { model ->
+            val list = items.values.toList()
+            com.play.tube.ui.shorts.ShortsActivity.start(
+                requireContext(), list, list.indexOfFirst { it.url == model.url }.coerceAtLeast(0), shortsSource
+            )
+        }
+        val span = if (mode == MODE_SHORTS) Layouts.videoSpan(requireContext()) * 2 else Layouts.videoSpan(requireContext())
+        val layoutManager = GridLayoutManager(requireContext(), span)
         b.list.layoutManager = layoutManager
-        b.list.adapter = adapter
+        b.list.adapter = listAdapter()
         com.play.tube.util.HeaderHider(b.list, b.browseHeader)
 
         b.list.addOnScrollListener(object : RecyclerView.OnScrollListener() {
             override fun onScrolled(rv: RecyclerView, dx: Int, dy: Int) {
                 if (dy <= 0) return
                 val last = layoutManager.findLastVisibleItemPosition()
-                if (last >= adapter.itemCount - 4) loadMore()
+                if (last >= (b.list.adapter?.itemCount ?: 0) - 4) loadMore()
             }
         })
 
@@ -218,7 +234,7 @@ class BrowseFragment : Fragment() {
         nextPage = null
         loadingMore = false
         items.clear()
-        adapter.submitList(emptyList())
+        submit(emptyList())
         b.errorView.isVisible = false
         if (!Net.isOnline(ctx)) {
             b.swipe.isRefreshing = false
@@ -233,14 +249,15 @@ class BrowseFragment : Fragment() {
         loadJob = viewLifecycleOwner.lifecycleScope.launch {
             try {
                 if (src != null) {
-                    src.next(minItems = 24, maxRounds = 8).map { it.toUiModel() }.forEach { items.putIfAbsent(it.url, it) }
+                    // Show the first results quickly; the rest fills in while scrolling.
+                    src.next(minItems = 6, maxRounds = 2).map { it.toUiModel() }.forEach { items.putIfAbsent(it.url, it) }
                     if (_binding !== b || gen != generation) return@launch
-                    b.list.adapter = adapter
-                    adapter.submitList(items.values.toList())
+                    b.list.adapter = listAdapter()
+                    submit(items.values.toList())
                     if (items.isEmpty()) {
                         b.errorText.text = getString(R.string.shorts_empty)
                         b.errorView.isVisible = true
-                    }
+                    } else b.list.post { loadMore() }
                     return@launch
                 }
                 // Movie searches drop most results, so keep paging a few times until
@@ -255,8 +272,8 @@ class BrowseFragment : Fragment() {
                     rounds++
                 } while (items.size < MIN_FIRST_SCREEN && page != null && rounds < 4)
                 nextPage = page
-                b.list.adapter = adapter
-                adapter.submitList(items.values.toList())
+                b.list.adapter = listAdapter()
+                submit(items.values.toList())
                 if (items.isEmpty()) {
                     b.errorText.text = getString(
                         if (mode == MODE_MOVIES) R.string.error_no_movies else R.string.shorts_empty
@@ -267,7 +284,7 @@ class BrowseFragment : Fragment() {
                 throw e
             } catch (e: Exception) {
                 if (_binding !== b || gen != generation) return@launch
-                b.list.adapter = adapter
+                b.list.adapter = listAdapter()
                 b.errorText.text = Formatters.friendlyException(e)
                 b.errorView.isVisible = true
                 builtFor = null // retry automatically next time the tab is shown
@@ -288,10 +305,12 @@ class BrowseFragment : Fragment() {
                     val add = src.next()
                     if (_binding !== b || gen != generation) return@launch
                     add.map { it.toUiModel() }.forEach { items.putIfAbsent(it.url, it) }
-                    adapter.submitList(items.values.toList())
+                    submit(items.values.toList())
                 } finally {
                     if (gen == generation) loadingMore = false
                 }
+                // Keep filling until the screen has a comfortable amount to scroll.
+                if (_binding === b && gen == generation && items.size < 30 && !src.exhausted) b.list.post { loadMore() }
             }
             return
         }
@@ -306,7 +325,7 @@ class BrowseFragment : Fragment() {
                 if (_binding !== b || gen != generation) return@launch
                 nextPage = r.nextPage
                 r.items.filter { keep(it) }.map { it.toUiModel() }.forEach { items.putIfAbsent(it.url, it) }
-                adapter.submitList(items.values.toList())
+                submit(items.values.toList())
             } catch (e: kotlinx.coroutines.CancellationException) {
                 throw e
             } catch (e: Exception) {

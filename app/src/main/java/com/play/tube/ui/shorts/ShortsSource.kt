@@ -1,36 +1,48 @@
 package com.play.tube.ui.shorts
 
 import com.play.tube.data.YtRepository
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import org.schabi.newpipe.extractor.Page
 import org.schabi.newpipe.extractor.stream.StreamInfoItem
 
 /**
- * Endless Shorts feed. A single "#shorts" search only yields a handful of
- * real short videos, so this walks several related queries one after another
- * (each paged until it runs out) and keeps only short-form results.
+ * Endless Shorts feed. One "#shorts" search yields only a handful of real
+ * short videos, so this asks several related searches AT THE SAME TIME
+ * (4 in parallel), pages each until it runs out, and keeps short videos only.
  */
-class ShortsSource(private val queries: List<String>) {
-    private var qi = 0
-    private var page: Page? = null
-    private val seen = HashSet<String>()
-    val exhausted get() = qi >= queries.size
+class ShortsSource(queries: List<String>) {
+    private class Q(val query: String) { var page: Page? = null }
 
-    /** Next batch of new, short-form items (may page several times to find them). */
-    suspend fun next(minItems: Int = 12, maxRounds: Int = 6): List<StreamInfoItem> {
+    private val active = ArrayDeque(queries.map { Q(it) })
+    private val seen = HashSet<String>()
+    val exhausted get() = active.isEmpty()
+
+    /** Next batch of new short videos. Each round runs up to 4 searches in parallel. */
+    suspend fun next(minItems: Int = 10, maxRounds: Int = 3): List<StreamInfoItem> = coroutineScope {
         val out = ArrayList<StreamInfoItem>()
         var rounds = 0
-        while (out.size < minItems && !exhausted && rounds < maxRounds) {
+        while (out.size < minItems && active.isNotEmpty() && rounds < maxRounds) {
             rounds++
-            val r = runCatching { YtRepository.searchVideos(queries[qi], page) }.getOrNull()
-            if (r == null) { qi++; page = null; continue }
-            r.items.filter { isShort(it) && seen.add(it.url) }.forEach { out.add(it) }
-            page = r.nextPage
-            if (page == null || r.items.isEmpty()) { qi++; page = null }
+            val batch = active.take(PARALLEL)
+            val results = batch.map { q ->
+                async { q to runCatching { YtRepository.searchVideos(q.query, q.page) }.getOrNull() }
+            }.awaitAll()
+            for ((q, r) in results) {
+                if (r == null) { active.remove(q); continue }
+                r.items.filter { isShort(it) && seen.add(it.url) }.forEach { out.add(it) }
+                q.page = r.nextPage
+                if (q.page == null || r.items.isEmpty()) active.remove(q)
+            }
+            // Rotate: the searches just used go to the back so others get a turn.
+            batch.forEach { if (active.remove(it)) active.addLast(it) }
         }
-        return out
+        out
     }
 
     companion object {
+        private const val PARALLEL = 4
         const val MAX_SHORT_SEC = 180L
 
         fun isShort(item: StreamInfoItem): Boolean =
