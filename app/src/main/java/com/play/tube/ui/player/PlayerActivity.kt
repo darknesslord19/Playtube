@@ -1967,7 +1967,7 @@ class PlayerActivity : AppCompatActivity() {
     private fun audioTrackSummary(catalog: StreamCatalog): String {
         val selected = PlaybackCenter.selectedAudioTrackId
         val track = catalog.audioTracks.firstOrNull { it.id == selected }
-            ?: catalog.audioTracks.firstOrNull()
+            ?: catalog.defaultAudioTrack()
             ?: return ""
         return track.label + if (track.isOriginal) {
             " (${getString(R.string.audio_track_original)})"
@@ -2037,7 +2037,7 @@ class PlayerActivity : AppCompatActivity() {
         val root = sheetRoot()
         root.addView(sheetTitle(getString(R.string.settings_audio_track_section)))
 
-        val currentTrack = PlaybackCenter.selectedAudioTrackId
+        val currentTrack = PlaybackCenter.selectedAudioTrackId ?: catalog.defaultAudioTrack()?.id
         catalog.audioTracks.forEach { t ->
             val label = t.label + if (t.isOriginal) {
                 " (${getString(R.string.audio_track_original)})"

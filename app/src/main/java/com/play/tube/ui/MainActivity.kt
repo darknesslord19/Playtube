@@ -20,6 +20,7 @@ import com.play.tube.BuildConfig
 import com.play.tube.R
 import com.play.tube.databinding.ActivityMainBinding
 import com.play.tube.playback.PlaybackCenter
+import com.play.tube.ui.browse.BrowseFragment
 import com.play.tube.ui.home.HomeFragment
 import com.play.tube.ui.library.LibraryFragment
 import com.play.tube.ui.menu.MenuFragment
@@ -85,6 +86,8 @@ class MainActivity : AppCompatActivity() {
 
         binding.navHome.setOnClickListener { onNavTap(R.id.navHome, it) }
         binding.navMusic.setOnClickListener { onNavTap(R.id.navMusic, it) }
+        binding.navMovies.setOnClickListener { onNavTap(R.id.navMovies, it) }
+        binding.navShorts.setOnClickListener { onNavTap(R.id.navShorts, it) }
         binding.navSubs.setOnClickListener { onNavTap(R.id.navSubs, it) }
         binding.navLibrary.setOnClickListener { onNavTap(R.id.navLibrary, it) }
         binding.navMenu.setOnClickListener { onNavTap(R.id.navMenu, it) }
@@ -110,8 +113,31 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
+        applyNavVisibility()
         applySelection()
         if (intent.getBooleanExtra(EXTRA_OPEN_DOWNLOADS, false)) showDownloads()
+    }
+
+    /** Optional tabs follow Settings → General → Bottom menu. Home and Menu are always shown. */
+    private fun tabKeyOf(id: Int): String? = when (id) {
+        R.id.navMusic -> AppPrefs.TAB_MUSIC
+        R.id.navMovies -> AppPrefs.TAB_MOVIES
+        R.id.navShorts -> AppPrefs.TAB_SHORTS
+        R.id.navSubs -> AppPrefs.TAB_SUBS
+        R.id.navLibrary -> AppPrefs.TAB_DOWNLOADS
+        else -> null
+    }
+
+    private fun isNavEnabled(id: Int): Boolean = tabKeyOf(id)?.let { AppPrefs.isTabEnabled(it) } ?: true
+
+    /** Shows or hides the optional tabs; returns true when the open tab had to change. */
+    private fun applyNavVisibility(): Boolean {
+        NAV_IDS.forEach { id -> findViewById<View>(id)?.isVisible = isNavEnabled(id) }
+        if (!isNavEnabled(selectedId)) {
+            selectedId = R.id.navHome
+            return true
+        }
+        return false
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -121,6 +147,11 @@ class MainActivity : AppCompatActivity() {
     }
 
     private fun showDownloads() {
+        if (!isNavEnabled(R.id.navLibrary)) {
+            // The Downloads tab is switched off: open the library screen instead.
+            com.play.tube.ui.library.LibraryActivity.start(this)
+            return
+        }
         select(R.id.navLibrary)
         supportFragmentManager.executePendingTransactions()
         (fragments[R.id.navLibrary] as? LibraryFragment)?.showDownloadsTab()
@@ -135,6 +166,8 @@ class MainActivity : AppCompatActivity() {
         super.onResume()
         // A theme / accent change while we were paused: re-style ourselves.
         if (Themes.recreateIfNeeded(this)) return
+        // The bottom menu may have been edited in Settings while we were paused.
+        if (applyNavVisibility()) applySelection()
         PlaybackCenter.addListener(playbackListener)
         bindMiniPlayer()
         progressHandler.removeCallbacksAndMessages(null)
@@ -244,6 +277,8 @@ class MainActivity : AppCompatActivity() {
         (fragments[R.id.navHome] as? HomeFragment)?.onBackOnline()
         (fragments[R.id.navMusic] as? MusicFragment)?.onBackOnline()
         (fragments[R.id.navSubs] as? SubscriptionsFragment)?.onBackOnline()
+        (fragments[R.id.navMovies] as? BrowseFragment)?.onBackOnline()
+        (fragments[R.id.navShorts] as? BrowseFragment)?.onBackOnline()
     }
 
     override fun onPause() {
@@ -364,6 +399,7 @@ class MainActivity : AppCompatActivity() {
             when (id) {
                 R.id.navHome -> (fragments[id] as? HomeFragment)?.scrollToTop()
                 R.id.navSubs -> (fragments[id] as? SubscriptionsFragment)?.scrollToTop()
+                R.id.navMovies, R.id.navShorts -> (fragments[id] as? BrowseFragment)?.scrollToTop()
             }
             bounceNavIcon(view)
             return
@@ -408,16 +444,20 @@ class MainActivity : AppCompatActivity() {
         val isActive = { view: View -> view.id == selectedId }
         binding.navHome.isSelected = isActive(binding.navHome)
         binding.navMusic.isSelected = isActive(binding.navMusic)
+        binding.navMovies.isSelected = isActive(binding.navMovies)
+        binding.navShorts.isSelected = isActive(binding.navShorts)
         binding.navSubs.isSelected = isActive(binding.navSubs)
         binding.navLibrary.isSelected = isActive(binding.navLibrary)
         binding.navMenu.isSelected = isActive(binding.navMenu)
-        listOf(binding.navHome, binding.navMusic, binding.navSubs,
+        listOf(binding.navHome, binding.navMusic, binding.navMovies, binding.navShorts, binding.navSubs,
             binding.navLibrary, binding.navMenu).firstOrNull { it.isSelected }?.let { bounceNavIcon(it) }
     }
 
     private fun createFragment(id: Int): Fragment = when (id) {
         R.id.navHome -> HomeFragment()
         R.id.navMusic -> MusicFragment()
+        R.id.navMovies -> BrowseFragment.newInstance(BrowseFragment.MODE_MOVIES)
+        R.id.navShorts -> BrowseFragment.newInstance(BrowseFragment.MODE_SHORTS)
         R.id.navSubs -> SubscriptionsFragment()
         R.id.navLibrary -> LibraryFragment.newInstance(downloadsOnly = true)
         else -> MenuFragment()
@@ -448,7 +488,10 @@ class MainActivity : AppCompatActivity() {
         }
         private const val STATE_SELECTED = "selected_nav"
         private const val REQ_NOTIFICATIONS = 4711
-        private val NAV_IDS = intArrayOf(R.id.navHome, R.id.navMusic, R.id.navSubs, R.id.navLibrary, R.id.navMenu)
+        private val NAV_IDS = intArrayOf(
+            R.id.navHome, R.id.navMusic, R.id.navMovies, R.id.navShorts,
+            R.id.navSubs, R.id.navLibrary, R.id.navMenu
+        )
         private fun tagOf(id: Int) = "frag_$id"
     }
 }

@@ -266,15 +266,14 @@ class HomeFragment : Fragment() {
 
     private val categories = listOf(
         R.string.cat_all to null,
-        R.string.cat_bangla to "bangla new video",
-        R.string.cat_music to "music video",
-        R.string.cat_gaming to "gaming",
-        R.string.cat_news to "news today",
-        R.string.cat_comedy to "comedy",
-        R.string.cat_sports to "sports highlights",
-        R.string.cat_cooking to "cooking recipe",
-        R.string.cat_tech to "tech review",
-        R.string.cat_movies to "movie scenes"
+        R.string.cat_music to "müzik klip",
+        R.string.cat_gaming to "oyun",
+        R.string.cat_news to "haberler bugün",
+        R.string.cat_comedy to "komedi",
+        R.string.cat_sports to "spor özet",
+        R.string.cat_cooking to "yemek tarifi",
+        R.string.cat_tech to "teknoloji inceleme",
+        R.string.cat_movies to "film sahneleri"
     )
 
     private fun bindCategoryChips() {

@@ -315,7 +315,7 @@
                 android:layout_height="46dp"
                 android:layout_weight="1"
                 android:background="?attr/selectableItemBackgroundBorderless"
-                android:contentDescription="Shuffle"
+                android:contentDescription="Karıştır"
                 android:src="@drawable/ic_shuffle"
                 app:tint="@color/on_surface" />
 
@@ -325,7 +325,7 @@
                 android:layout_height="46dp"
                 android:layout_weight="1"
                 android:background="?attr/selectableItemBackgroundBorderless"
-                android:contentDescription="Repeat"
+                android:contentDescription="Tekrarla"
                 android:src="@drawable/ic_repeat"
                 app:tint="@color/on_surface" />
 

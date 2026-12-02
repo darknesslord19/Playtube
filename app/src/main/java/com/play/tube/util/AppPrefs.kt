@@ -27,7 +27,7 @@ object AppPrefs {
     // Fullscreen video scale mode: fit / crop / stretch.
     private const val KEY_FULLSCREEN_SCALE = "fullscreen_scale"
 
-    const val DEFAULT_COUNTRY = "BD"
+    const val DEFAULT_COUNTRY = "TR"
 
     const val THEME_AUTO = "auto"
     const val THEME_LIGHT = "light"
@@ -194,4 +194,60 @@ object AppPrefs {
         set(value) {
             sp.edit().putString(KEY_FULLSCREEN_SCALE, value).apply()
         }
+    // ----- Bottom navigation tabs (Home and Menu are always shown) -----
+
+    const val TAB_MUSIC = "music"
+    const val TAB_MOVIES = "movies"
+    const val TAB_SHORTS = "shorts"
+    const val TAB_SUBS = "subs"
+    const val TAB_DOWNLOADS = "downloads"
+
+    /** Optional tabs, in the order they appear in the bar and in settings. */
+    val OPTIONAL_TABS = listOf(TAB_MUSIC, TAB_MOVIES, TAB_SHORTS, TAB_SUBS, TAB_DOWNLOADS)
+    private val DEFAULT_TABS = setOf(TAB_MUSIC, TAB_MOVIES, TAB_SUBS, TAB_DOWNLOADS)
+
+    /** Which optional tabs are switched on. */
+    var enabledTabs: Set<String>
+        get() = sp.getString("nav_tabs", null)
+            ?.split(",")?.filter { it.isNotBlank() }?.toSet()
+            ?: DEFAULT_TABS
+        set(value) {
+            sp.edit().putString("nav_tabs", value.joinToString(",")).apply()
+        }
+
+    fun isTabEnabled(tab: String): Boolean = tab in enabledTabs
+
+    fun setTabEnabled(tab: String, enabled: Boolean) {
+        enabledTabs = if (enabled) enabledTabs + tab else enabledTabs - tab
+    }
+
+    // ----- Movies tab categories -----
+
+    val DEFAULT_MOVIE_CATEGORIES = listOf(
+        "Animasyon", "Aksiyon", "Fantastik", "Bilim Kurgu",
+        "Korku", "Komedi", "Dram", "Gerilim"
+    )
+
+    /** User editable list of movie categories (one search topic each). */
+    var movieCategories: List<String>
+        get() = sp.getString("movie_categories", null)
+            ?.split("\n")?.map { it.trim() }?.filter { it.isNotEmpty() }
+            ?: DEFAULT_MOVIE_CATEGORIES
+        set(value) {
+            sp.edit().putString("movie_categories", value.joinToString("\n")).apply()
+        }
+
+    // ----- Audio language (dubbing) -----
+
+    const val AUDIO_LANG_TR = "tr"
+    const val AUDIO_LANG_ORIGINAL = "original"
+
+    /** Preferred audio track: Turkish dub by default, or the original audio. */
+    var audioLang: String
+        get() = sp.getString("audio_lang", AUDIO_LANG_TR) ?: AUDIO_LANG_TR
+        set(value) {
+            sp.edit().putString("audio_lang", value).apply()
+        }
+
+    val preferTurkishDub: Boolean get() = audioLang == AUDIO_LANG_TR
 }

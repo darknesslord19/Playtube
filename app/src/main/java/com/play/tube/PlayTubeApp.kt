@@ -7,7 +7,6 @@ import com.play.tube.net.OkHttpDownloader
 import com.play.tube.playback.PlaybackCenter
 import com.play.tube.util.AppPrefs
 import com.play.tube.util.CrashReporter
-import com.play.tube.util.SignatureGuard
 import com.play.tube.util.Themes
 import org.schabi.newpipe.extractor.NewPipe
 import org.schabi.newpipe.extractor.localization.ContentCountry
@@ -18,13 +17,10 @@ class PlayTubeApp : Application(), ImageLoaderFactory {
     override fun onCreate() {
         super.onCreate()
 
-        // Refuse to run a copy of PlayTube that was re-signed with a
-        // different key (i.e. someone edited/repackaged it). See
-        // util/SignatureGuard.kt for exactly what this does and doesn't catch.
-        if (!SignatureGuard.isOfficial(this)) {
-            com.play.tube.ui.TamperActivity.start(this)
-            return
-        }
+        // Fork note: the original build refused to start when the APK was not
+        // signed with the upstream author's private key (util/SignatureGuard.kt).
+        // A fork is necessarily signed with its own key, so that check is not
+        // called here anymore. The class is kept only for reference.
 
         // Local crash reporting first — installed before anything else so a
         // crash during init (prefs, players, extractor) is still logged.
@@ -48,7 +44,7 @@ class PlayTubeApp : Application(), ImageLoaderFactory {
 
         NewPipe.init(
             OkHttpDownloader,
-            Localization("en", "US"),
+            Localization("tr", "TR"),
             ContentCountry(AppPrefs.countryOrDefault)
         )
         // Downloads now run through the app's own multi-thread engine

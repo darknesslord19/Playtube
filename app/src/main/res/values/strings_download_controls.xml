@@ -1,22 +1,22 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="download_pause">Pause</string>
-    <string name="download_resume">Resume</string>
-    <string name="download_share">Share</string>
+    <string name="download_pause">Duraklat</string>
+    <string name="download_resume">Sürdür</string>
+    <string name="download_share">Paylaş</string>
     <string name="download_speed">%1$.2f MB/s</string>
-    <string name="download_paused">Paused</string>
+    <string name="download_paused">Duraklatıldı</string>
     <string name="download_progress_speed">%1$d%% · %2$.2f MB/s</string>
-    <string name="download_progress_paused">%1$d%% · Paused</string>
-    <string name="download_options">Download options</string>
-    <string name="download_open">Play</string>
-    <string name="download_delete">Delete</string>
-    <string name="download_total_unknown">size unknown</string>
+    <string name="download_progress_paused">%1$d%% · Duraklatıldı</string>
+    <string name="download_options">İndirme seçenekleri</string>
+    <string name="download_open">Oynat</string>
+    <string name="download_delete">Sil</string>
+    <string name="download_total_unknown">boyut bilinmiyor</string>
     <string name="download_size_progress">%1$s / %2$s</string>
-    <string name="download_remaining">~%1$s left</string>
-    <string name="download_time_unknown">Time unknown</string>
-    <string name="download_estimating">Estimating time</string>
-    <string name="download_waiting">Waiting for data</string>
-    <string name="download_file_missing">Downloaded file is missing.</string>
-    <string name="download_share_unavailable">No app could open this share. Check the downloaded files.</string>
-    <string name="download_process_limit">In-progress downloads pause only for this app process; if the process is stopped, the partial transfer cannot resume and will need to be downloaded again.</string>
+    <string name="download_remaining">~%1$s kaldı</string>
+    <string name="download_time_unknown">Süre bilinmiyor</string>
+    <string name="download_estimating">Süre hesaplanıyor</string>
+    <string name="download_waiting">Veri bekleniyor</string>
+    <string name="download_file_missing">İndirilen dosya bulunamadı.</string>
+    <string name="download_share_unavailable">Hiçbir uygulama bu paylaşımı açamadı. İndirilen dosyaları kontrol edin.</string>
+    <string name="download_process_limit">Devam eden indirmeler yalnızca bu uygulama süreci için duraklar; süreç durdurulursa kısmi aktarım sürdürülemez ve yeniden indirilmesi gerekir.</string>
 </resources>

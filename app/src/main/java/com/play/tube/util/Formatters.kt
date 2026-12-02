@@ -8,11 +8,11 @@ object Formatters {
 
     fun formatViewCount(count: Long): String {
         if (count < 0) return ""
-        val locale = Locale.US
+        val locale = Locale("tr", "TR")
         return when {
-            count >= 1_000_000_000 -> String.format(locale, "%.1fB", count / 1_000_000_000.0)
-            count >= 1_000_000 -> String.format(locale, "%.1fM", count / 1_000_000.0)
-            count >= 1_000 -> String.format(locale, "%.1fK", count / 1_000.0)
+            count >= 1_000_000_000 -> String.format(locale, "%.1f Mr", count / 1_000_000_000.0)
+            count >= 1_000_000 -> String.format(locale, "%.1f Mn", count / 1_000_000.0)
+            count >= 1_000 -> String.format(locale, "%.1f B", count / 1_000.0)
             else -> count.toString()
         }
     }
@@ -53,10 +53,18 @@ object Formatters {
             val digit = Character.digit(ch, 10)
             if (ch !in '0'..'9' && digit >= 0) digit.toString() else ch.toString()
         }
-        val match = Regex("(\\d+)\\s*([A-Za-z\\u0980-\\u09FF]+)").find(text) ?: return null
+        val match = Regex("(\\d+)\\s*([\\p{L}]+)").find(text) ?: return null
         val amount = match.groupValues[1].toLongOrNull() ?: return null
-        val unit = match.groupValues[2].lowercase(Locale.US)
+        val unit = match.groupValues[2].lowercase(Locale("tr", "TR"))
         val unitWord: String? = when {
+            // Turkish: saniye, dakika/dk, saat, gün, hafta, ay, yıl
+            unit.startsWith("saniye") -> "second"
+            unit.startsWith("dakika") || unit == "dk" -> "minute"
+            unit.startsWith("saat") -> "hour"
+            unit.startsWith("gün") -> "day"
+            unit.startsWith("hafta") -> "week"
+            unit == "ay" || unit.startsWith("ay") && unit.length <= 3 -> "month"
+            unit.startsWith("yıl") -> "year"
             unit.contains("sec") || unit.contains("সেকেন্ড") -> "second"
             unit.contains("min") || unit.contains("মিনিট") -> "minute"
             unit.contains("hour") || unit.contains("ঘ") -> "hour"
@@ -89,14 +97,14 @@ object Formatters {
 
     fun formatViewsLabel(count: Long): String {
         val views = formatViewCount(count)
-        return if (views.isEmpty()) "" else "$views views"
+        return if (views.isEmpty()) "" else "$views görüntüleme"
     }
 
     fun friendlyException(e: Throwable): String {
         return when {
             e is org.schabi.newpipe.extractor.exceptions.SignInConfirmNotBotException ->
-                "YouTube temporarily blocked this network. Try again later."
-            e is java.io.IOException -> "Network error: ${e.message ?: "check your connection"}"
+                "YouTube bu ağı geçici olarak engelledi. Daha sonra tekrar deneyin."
+            e is java.io.IOException -> "Ağ hatası: ${e.message ?: "bağlantınızı kontrol edin"}"
             e.message.isNullOrBlank() -> e.javaClass.simpleName
             else -> e.message!!
         }

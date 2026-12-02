@@ -161,7 +161,12 @@
                 app:tint="@color/nav_item_tint" />
 
             <TextView
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
+                android:gravity="center"
+                android:maxLines="1"
+                app:autoSizeMaxTextSize="11sp"
+                app:autoSizeMinTextSize="7sp"
+                app:autoSizeTextType="uniform"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
                 android:text="@string/tab_home"
@@ -188,12 +193,81 @@
                 app:tint="@color/nav_item_tint" />
 
             <TextView
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
+                android:gravity="center"
+                android:maxLines="1"
+                app:autoSizeMaxTextSize="11sp"
+                app:autoSizeMinTextSize="7sp"
+                app:autoSizeTextType="uniform"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
                 android:text="@string/tab_music"
                 android:textColor="@color/nav_item_tint"
                 android:textSize="11sp" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/navMovies"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_nav_item"
+            android:gravity="center_horizontal"
+            android:orientation="vertical"
+            android:paddingTop="8dp"
+            android:paddingBottom="8dp">
+
+            <ImageView
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_video_library"
+                app:tint="@color/nav_item_tint" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:gravity="center"
+                android:maxLines="1"
+                android:text="@string/tab_movies"
+                android:textColor="@color/nav_item_tint"
+                android:textSize="11sp"
+                app:autoSizeMaxTextSize="11sp"
+                app:autoSizeMinTextSize="7sp"
+                app:autoSizeTextType="uniform" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/navShorts"
+            android:layout_width="0dp"
+            android:layout_weight="1"
+            android:layout_height="wrap_content"
+            android:background="@drawable/bg_nav_item"
+            android:gravity="center_horizontal"
+            android:orientation="vertical"
+            android:paddingTop="8dp"
+            android:paddingBottom="8dp">
+
+            <ImageView
+                android:layout_width="24dp"
+                android:layout_height="24dp"
+                android:importantForAccessibility="no"
+                android:src="@drawable/ic_shorts"
+                app:tint="@color/nav_item_tint" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:gravity="center"
+                android:maxLines="1"
+                android:text="@string/tab_shorts"
+                android:textColor="@color/nav_item_tint"
+                android:textSize="11sp"
+                app:autoSizeMaxTextSize="11sp"
+                app:autoSizeMinTextSize="7sp"
+                app:autoSizeTextType="uniform" />
         </LinearLayout>
 
         <LinearLayout
@@ -279,7 +353,12 @@
                 app:tint="@color/nav_item_tint" />
 
             <TextView
-                android:layout_width="wrap_content"
+                android:layout_width="match_parent"
+                android:gravity="center"
+                android:maxLines="1"
+                app:autoSizeMaxTextSize="11sp"
+                app:autoSizeMinTextSize="7sp"
+                app:autoSizeTextType="uniform"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="4dp"
                 android:text="@string/tab_menu"

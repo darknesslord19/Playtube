@@ -72,7 +72,7 @@ class DownloadSheet(
         val durationSec = catalog.durationSec.takeIf { it > 0 } ?: entry.durationSec
 
         // ----- Audio: only Low / Medium / High -----
-        val audioTrack = catalog.audioTracks.firstOrNull()
+        val audioTrack = catalog.defaultAudioTrack()
         if (audioTrack != null) {
             root.addView(sectionTitle(context.getString(R.string.dl_audio_title)))
             val buckets = audioTrack.streams.filter { it.isUrl }.groupBy { bucketOf(it.averageBitrate) }
@@ -243,7 +243,7 @@ class DownloadSheet(
         }
 
     private fun suffix(track: AudioTrackGroup): String {
-        return if (track.label.isNotBlank() && track.label != "Default") {
+        return if (track.label.isNotBlank() && track.label != "Varsayılan") {
             " • ${track.label}"
         } else {
             ""

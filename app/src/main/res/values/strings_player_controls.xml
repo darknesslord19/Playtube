@@ -1,19 +1,19 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="collapse_video_player">Collapse to mini player</string>
-    <string name="switch_to_audio">Video active. Switch to audio</string>
-    <string name="switch_to_video">Audio active. Switch to video</string>
-    <string name="switch_video_unavailable">No video is available for this audio file.</string>
-    <string name="gesture_volume">Volume %1$d%%</string>
-    <string name="gesture_brightness">Brightness %1$d%%</string>
-    <string name="gesture_hold_speed">2x speed  ▶▶</string>
-    <string name="settings_sleep_timer">Sleep timer</string>
-    <string name="settings_seek_step">Skip step (double-tap)</string>
-    <string name="seek_step_seconds">%1$d seconds</string>
-    <string name="settings_loop">Loop video</string>
-    <string name="settings_skip_silence">Skip silence</string>
-    <string name="setting_on">On</string>
-    <string name="setting_off">Off</string>
-    <string name="gesture_seek_forward">+10 seconds</string>
-    <string name="gesture_seek_back">−10 seconds</string>
+    <string name="collapse_video_player">Mini oynatıcıya küçült</string>
+    <string name="switch_to_audio">Video açık. Sese geç</string>
+    <string name="switch_to_video">Ses açık. Videoya geç</string>
+    <string name="switch_video_unavailable">Bu ses dosyası için video yok.</string>
+    <string name="gesture_volume">Ses %1$d%%</string>
+    <string name="gesture_brightness">Parlaklık %1$d%%</string>
+    <string name="gesture_hold_speed">2x hız  ▶▶</string>
+    <string name="settings_sleep_timer">Uyku zamanlayıcısı</string>
+    <string name="settings_seek_step">Atlama adımı (çift dokunma)</string>
+    <string name="seek_step_seconds">%1$d saniye</string>
+    <string name="settings_loop">Videoyu döngüye al</string>
+    <string name="settings_skip_silence">Sessizliği atla</string>
+    <string name="setting_on">Açık</string>
+    <string name="setting_off">Kapalı</string>
+    <string name="gesture_seek_forward">+10 saniye</string>
+    <string name="gesture_seek_back">−10 saniye</string>
 </resources>

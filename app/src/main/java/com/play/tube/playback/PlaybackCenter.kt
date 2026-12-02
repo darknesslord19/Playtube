@@ -147,12 +147,32 @@ class StreamCatalog(info: StreamInfo) {
             AudioTrackGroup(
                 id = id,
                 label = first.audioTrackName?.takeIf { it.isNotBlank() }
-                    ?: if (id == "default") "Default" else id,
+                    ?: if (id == "default") "Varsayılan" else id,
                 isOriginal = first.audioTrackType == AudioTrackType.ORIGINAL,
                 streams = streams.sortedByDescending { it.averageBitrate }
             )
         }
         .sortedWith(compareByDescending<AudioTrackGroup> { it.isOriginal }.thenBy { it.label })
+
+    /**
+     * The audio track used when the viewer has not picked one by hand: the
+     * Turkish dub when the "Turkish dub" preference is on and the video has
+     * one, otherwise the original track.
+     */
+    fun defaultAudioTrack(): AudioTrackGroup? {
+        if (AppPrefs.preferTurkishDub) {
+            audioTracks.firstOrNull { it.isTurkish() }?.let { return it }
+        }
+        return audioTracks.firstOrNull()
+    }
+
+    private fun AudioTrackGroup.isTurkish(): Boolean = streams.any { st ->
+        st.audioLocale?.language.equals("tr", ignoreCase = true) ||
+            (st.audioTrackId ?: "").startsWith("tr", ignoreCase = true) ||
+            (st.audioTrackName ?: "").let {
+                it.contains("Türk", ignoreCase = true) || it.contains("Turk", ignoreCase = true)
+            }
+    }
 
     /** Chapters (title + start seconds) from the video description. */
     val chapters: List<Chapter> = runCatching {
@@ -1780,7 +1800,7 @@ object PlaybackCenter {
         return when {
             selected != null -> c.audioTracks.firstOrNull { it.id == selected }?.best
                 ?: c.audioTracks.firstOrNull()?.best
-            else -> c.audioTracks.firstOrNull()?.best
+            else -> c.defaultAudioTrack()?.best ?: c.audioTracks.firstOrNull()?.best
         }
     }
 

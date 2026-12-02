@@ -74,7 +74,8 @@ object UpdateChecker {
      * updater off. It must be reachable without a login, e.g. a file on
      * GitHub Pages / Cloudflare Pages / Netlify or a public raw URL.
      */
-    const val CONFIG_URL = "https://dry-paper-a39c.nixecs1.workers.dev/version.json"
+    // Fork: upstream update server disabled (it would replace this build with the original app).
+    const val CONFIG_URL = ""
 
     val isConfigured: Boolean get() = CONFIG_URL.isNotBlank()
 

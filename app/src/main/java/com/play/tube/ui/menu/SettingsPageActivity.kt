@@ -98,6 +98,37 @@ class SettingsPageActivity : AppCompatActivity() {
                 render()
             }
         )
+        // Bottom menu: switch the optional tabs on and off (Home and Menu stay).
+        content.addView(sectionLabel(getString(R.string.section_bottom_menu)))
+        content.addView(
+            TextView(this).apply {
+                text = getString(R.string.bottom_menu_hint)
+                textSize = 12.5f
+                setTextColor(getColor(R.color.on_surface_variant))
+                setPadding(dp(6), dp(4), dp(6), dp(2))
+            }
+        )
+        AppPrefs.OPTIONAL_TABS.forEach { tab ->
+            content.addView(
+                menuRow(
+                    tabLabel(tab),
+                    if (AppPrefs.isTabEnabled(tab)) getString(R.string.on) else getString(R.string.off)
+                ) {
+                    AppPrefs.setTabEnabled(tab, !AppPrefs.isTabEnabled(tab))
+                    render()
+                }
+            )
+        }
+        // Movies tab: the category chips are editable.
+        content.addView(sectionLabel(getString(R.string.section_movies)))
+        content.addView(
+            menuRow(
+                getString(R.string.settings_movie_categories),
+                getString(R.string.movie_categories_count_fmt, AppPrefs.movieCategories.size)
+            ) {
+                showMovieCategoriesSheet()
+            }
+        )
         content.addView(sectionLabel(getString(R.string.section_downloads)))
         content.addView(
             menuRow(
@@ -425,6 +456,154 @@ class SettingsPageActivity : AppCompatActivity() {
             .show()
     }
 
+    // ----- Bottom menu / movie categories / dubbing -----
+
+    private fun tabLabel(tab: String): String = getString(
+        when (tab) {
+            AppPrefs.TAB_MUSIC -> R.string.tab_music
+            AppPrefs.TAB_MOVIES -> R.string.tab_movies
+            AppPrefs.TAB_SHORTS -> R.string.tab_shorts
+            AppPrefs.TAB_SUBS -> R.string.tab_subscriptions
+            else -> R.string.tab_downloads
+        }
+    )
+
+    private fun audioLangLabel(): String = getString(
+        if (AppPrefs.preferTurkishDub) R.string.audio_lang_tr else R.string.audio_lang_original
+    )
+
+    private fun showAudioLangPicker() {
+        val options = listOf(
+            AppPrefs.AUDIO_LANG_TR to getString(R.string.audio_lang_tr),
+            AppPrefs.AUDIO_LANG_ORIGINAL to getString(R.string.audio_lang_original)
+        )
+        val current = options.indexOfFirst { it.first == AppPrefs.audioLang }.coerceAtLeast(0)
+        com.play.tube.ui.common.PremiumDialog(this)
+            .setTitle(R.string.settings_audio_lang)
+            .setSingleChoiceItems(options.map { it.second }.toTypedArray(), current) { dialog, which ->
+                AppPrefs.audioLang = options[which].first
+                dialog.dismiss()
+                render()
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
+    /** Bottom sheet to add / delete the movie categories shown as chips on the Filmler tab. */
+    private fun showMovieCategoriesSheet() {
+        val sheet = BottomSheetDialog(this)
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(20), dp(16), dp(20), dp(28))
+        }
+        root.addView(
+            TextView(this).apply {
+                text = getString(R.string.movie_categories_title)
+                textSize = 18f
+                setTextColor(getColor(R.color.on_surface))
+                setTypeface(null, Typeface.BOLD)
+            }
+        )
+
+        fun sheetRow(label: String, actionLabel: String?, onClick: () -> Unit, onAction: (() -> Unit)? = null) {
+            root.addView(
+                LinearLayout(this).apply {
+                    orientation = LinearLayout.HORIZONTAL
+                    gravity = Gravity.CENTER_VERTICAL
+                    setPadding(dp(14), dp(14), dp(14), dp(14))
+                    background = GradientDrawable().apply {
+                        cornerRadius = dp(12).toFloat()
+                        setColor(Themes.elevatedColor(this@SettingsPageActivity))
+                    }
+                    layoutParams = LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+                    ).also { it.topMargin = dp(10) }
+                    setOnClickListener { onClick() }
+                    addView(
+                        TextView(this@SettingsPageActivity).apply {
+                            text = label
+                            textSize = 15f
+                            setTextColor(getColor(R.color.on_surface))
+                            setTypeface(null, Typeface.BOLD)
+                        },
+                        LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f)
+                    )
+                    if (actionLabel != null && onAction != null) {
+                        addView(
+                            TextView(this@SettingsPageActivity).apply {
+                                text = actionLabel
+                                textSize = 18f
+                                setTextColor(getColor(R.color.on_surface_variant))
+                                setPadding(dp(12), dp(2), dp(4), dp(2))
+                                setOnClickListener { onAction() }
+                            }
+                        )
+                    }
+                }
+            )
+        }
+
+        val categories = AppPrefs.movieCategories
+        categories.forEach { name ->
+            sheetRow(name, "✕", onClick = {}) {
+                com.play.tube.ui.common.PremiumDialog(this)
+                    .setTitle(R.string.settings_movie_categories)
+                    .setMessage(getString(R.string.movie_category_delete_fmt, name))
+                    .setPositiveButton(android.R.string.ok) { _, _ ->
+                        AppPrefs.movieCategories = AppPrefs.movieCategories.filter { it != name }
+                        sheet.dismiss()
+                        render()
+                        showMovieCategoriesSheet()
+                    }
+                    .setNegativeButton(android.R.string.cancel, null)
+                    .show()
+            }
+        }
+        sheetRow("+  " + getString(R.string.movie_category_add), null, onClick = {
+            sheet.dismiss()
+            showAddMovieCategoryDialog()
+        })
+        sheetRow(getString(R.string.movie_categories_reset), null, onClick = {
+            AppPrefs.movieCategories = AppPrefs.DEFAULT_MOVIE_CATEGORIES
+            Toast.makeText(this, R.string.movie_categories_reset_done, Toast.LENGTH_SHORT).show()
+            sheet.dismiss()
+            render()
+        })
+
+        val scroll = android.widget.ScrollView(this).apply { addView(root) }
+        sheet.setContentView(scroll)
+        sheet.behavior.peekHeight = dp(520)
+        sheet.show()
+    }
+
+    private fun showAddMovieCategoryDialog() {
+        val input = android.widget.EditText(this).apply {
+            hint = getString(R.string.movie_category_hint)
+            setSingleLine()
+            setTextColor(getColor(R.color.on_surface))
+            setHintTextColor(getColor(R.color.on_surface_variant))
+            inputType = android.text.InputType.TYPE_CLASS_TEXT or
+                android.text.InputType.TYPE_TEXT_FLAG_CAP_WORDS
+            setPadding(dp(20), dp(12), dp(20), dp(12))
+        }
+        com.play.tube.ui.common.PremiumDialog(this)
+            .setTitle(R.string.movie_category_add)
+            .setView(input)
+            .setPositiveButton(R.string.create_playlist) { _, _ ->
+                val name = input.text.toString().trim()
+                val existing = AppPrefs.movieCategories
+                if (name.isEmpty() || existing.any { it.equals(name, ignoreCase = true) }) {
+                    Toast.makeText(this, R.string.movie_category_exists, Toast.LENGTH_SHORT).show()
+                } else {
+                    AppPrefs.movieCategories = existing + name
+                    render()
+                    showMovieCategoriesSheet()
+                }
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
     // ----- Video -----
 
     private fun renderVideo(content: LinearLayout) {
@@ -437,6 +616,20 @@ class SettingsPageActivity : AppCompatActivity() {
         content.addView(
             menuRow(getString(R.string.settings_default_quality_data), dataQualityLabel()) {
                 showDefaultQualityPicker(forWifi = false)
+            }
+        )
+        content.addView(sectionLabel(getString(R.string.section_sound)))
+        content.addView(
+            menuRow(getString(R.string.settings_audio_lang), audioLangLabel()) {
+                showAudioLangPicker()
+            }
+        )
+        content.addView(
+            TextView(this).apply {
+                text = getString(R.string.audio_lang_note)
+                textSize = 12.5f
+                setTextColor(getColor(R.color.on_surface_variant))
+                setPadding(dp(6), dp(8), dp(6), dp(2))
             }
         )
         content.addView(sectionLabel(getString(R.string.section_playback)))

@@ -11,7 +11,7 @@ Watch history, search history, subscriptions, playlists, favorites, watch later,
 - YouTube and Google servers (youtube.com, googlevideo.com, ytimg.com) to search, load videos, comments, thumbnails and streams. Like any browser, these servers see your IP address.
 - SponsorBlock (sponsor.ajay.app), only when enabled: it receives the first 4 characters of a hash of the video ID, never the full ID or who you are.
 - lrclib.net, for lyrics: it receives the song title, channel name and duration.
-- The update server (hosted on Cloudflare): the app fetches a small version file when it opens, and downloads the new APK when you update. The server can see your IP address.
+- Update server: update checks are disabled in this fork, so no update server is contacted.
 - Telegram and GitHub links open in your browser or app only when you tap them.
 
 Voice search uses the speech-recognition service on your phone, which follows its own provider's privacy policy.
