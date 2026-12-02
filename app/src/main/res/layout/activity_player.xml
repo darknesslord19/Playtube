@@ -108,7 +108,7 @@
         android:textSize="13sp"
         android:textStyle="bold"
         android:visibility="gone"
-        app:drawableStartCompat="@drawable/ic_expand"
+        app:drawableStartCompat="@drawable/ic_ln_aspect"
         app:drawableTint="@color/white"
         app:layout_constraintEnd_toStartOf="@id/modeSwitch"
         app:layout_constraintTop_toTopOf="@id/playerView" />

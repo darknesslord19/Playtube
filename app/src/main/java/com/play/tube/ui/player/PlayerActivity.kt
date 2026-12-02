@@ -783,7 +783,8 @@ class PlayerActivity : AppCompatActivity() {
             return view.hitsVisibleSeekBar((x - location[0]).toFloat(), (y - location[1]).toFloat())
         }
         if (view is android.widget.ImageButton || view is android.widget.Button ||
-            view is androidx.media3.ui.DefaultTimeBar || view === binding.modeSwitch) return true
+            view is androidx.media3.ui.DefaultTimeBar || view === binding.modeSwitch ||
+            view === binding.scaleButton) return true
         if (view is ViewGroup) {
             for (i in 0 until view.childCount) if (hitsPlayerControl(view.getChildAt(i), x, y)) return true
         }
