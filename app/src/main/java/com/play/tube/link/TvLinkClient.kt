@@ -4,6 +4,7 @@ import android.content.Context
 import android.net.nsd.NsdManager
 import android.net.nsd.NsdServiceInfo
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
@@ -77,6 +78,42 @@ object TvLinkClient {
         while (!done && waited < 3000) { delay(100); waited += 100 }
         return result
     }
+
+    /**
+     * Finds the PlayTube TV that accepts [pin]: first via mDNS, then (some
+     * routers block mDNS) by asking every address of the phone's Wi-Fi subnet.
+     */
+    suspend fun findByPin(c: Context, pin: String): Tv? {
+        for (tv in discover(c, 2500)) {
+            if (runCatching { call(tv, pin, "/hello").optBoolean("ok") }.getOrDefault(false)) return tv
+        }
+        val prefix = localPrefix(c) ?: return null
+        return withContext(Dispatchers.IO) {
+            val quick = OkHttpClient.Builder().connectTimeout(700, TimeUnit.MILLISECONDS)
+                .readTimeout(1500, TimeUnit.MILLISECONDS).build()
+            val jobs = (1..254).map { i ->
+                async {
+                    val host = "$prefix.$i"
+                    runCatching {
+                        val req = Request.Builder().url("http://$host:47613/hello?pin=$pin").build()
+                        quick.newCall(req).execute().use { r ->
+                            val o = JSONObject(r.body?.string().orEmpty())
+                            if (o.optBoolean("ok")) Tv(o.optString("name", "TV"), host, 47613) else null
+                        }
+                    }.getOrNull()
+                }
+            }
+            jobs.firstNotNullOfOrNull { it.await() }
+        }
+    }
+
+    private fun localPrefix(c: Context): String? = runCatching {
+        val cm = c.applicationContext.getSystemService(Context.CONNECTIVITY_SERVICE) as android.net.ConnectivityManager
+        val lp = cm.getLinkProperties(cm.activeNetwork) ?: return null
+        val addr = lp.linkAddresses.map { it.address }.firstOrNull { it is java.net.Inet4Address && !it.isLoopbackAddress }
+            ?: return null
+        addr.hostAddress?.substringBeforeLast(".")
+    }.getOrNull()
 
     /** Sends a command; returns the TV's answer (state included). */
     suspend fun call(tv: Tv, pin: String, path: String, args: Map<String, String> = emptyMap()): JSONObject =

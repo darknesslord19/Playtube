@@ -438,6 +438,19 @@ class MainActivity : AppCompatActivity() {
                     (items.firstOrNull { it.isSelected } ?: items.firstOrNull())?.requestFocus()
                     return true
                 }
+                android.view.KeyEvent.KEYCODE_DPAD_DOWN -> if (!inNav && focus != null) {
+                    // Nothing further down (end of a page or list): go to the bottom bar.
+                    val next = focus.focusSearch(View.FOCUS_DOWN)
+                    var rv: android.view.ViewParent? = focus.parent
+                    while (rv != null && rv !is androidx.recyclerview.widget.RecyclerView) rv = rv.parent
+                    val atEnd = (rv as? androidx.recyclerview.widget.RecyclerView)?.canScrollVertically(1) == false
+                    val r = android.graphics.Rect(); focus.getGlobalVisibleRect(r)
+                    val navTop = IntArray(2).also { binding.floatingNav.getLocationOnScreen(it) }[1]
+                    if (next == null || (atEnd && r.bottom >= navTop - 8)) {
+                        (items.firstOrNull { it.isSelected } ?: items.firstOrNull())?.requestFocus()
+                        return true
+                    }
+                }
                 android.view.KeyEvent.KEYCODE_DPAD_UP -> if (inNav) {
                     val target = binding.floatingNav.focusSearch(focus, View.FOCUS_UP)
                     if (target != null && target.parent != binding.floatingNav) { target.requestFocus(); return true }

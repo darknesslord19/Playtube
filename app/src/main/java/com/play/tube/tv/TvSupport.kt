@@ -42,6 +42,10 @@ object TvSupport {
         val root = activity.window?.decorView ?: return
         val d = activity.resources.displayMetrics.density
         val accent = runCatching { Themes.accentColor(activity) }.getOrDefault(0xFFE02424.toInt())
+        // TV picture edges are often cut off (overscan): keep content inside the safe area.
+        activity.findViewById<android.view.ViewGroup>(android.R.id.content)?.let { c ->
+            c.setPadding((32 * d).toInt(), (18 * d).toInt(), (32 * d).toInt(), (18 * d).toInt())
+        }
         root.viewTreeObserver.addOnGlobalFocusChangeListener { old, new ->
             old?.let { unmark(it) }
             new?.let { mark(it, accent, d) }
@@ -60,14 +64,14 @@ object TvSupport {
         v.foreground = GradientDrawable().apply {
             cornerRadius = 14 * d
             setStroke((3 * d).toInt(), accent)
-            setColor((accent and 0x00FFFFFF) or 0x1F000000)
+            setColor((accent and 0x00FFFFFF) or 0x14000000)
         }
-        v.animate().scaleX(1.04f).scaleY(1.04f).setDuration(120).start()
+
     }
 
     private fun unmark(v: View) {
         (v.getTag(TAG) as? Holder)?.let { v.foreground = it.fg; v.setTag(TAG, null) }
-        v.animate().scaleX(1f).scaleY(1f).setDuration(120).start()
+
     }
 
     private class Holder(val fg: android.graphics.drawable.Drawable?)

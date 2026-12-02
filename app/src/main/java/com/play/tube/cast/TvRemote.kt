@@ -42,36 +42,7 @@ object TvRemote {
 
     // ----- chooser: PlayTube TVs on the Wi-Fi, YouTube TV app, Chromecast -----
 
-    private fun showChooser(a: AppCompatActivity) {
-        val sheet = BottomSheetDialog(a)
-        val root = column(a)
-        root.addView(title(a, "TV'de oynat"))
-        val status = body(a, "Aynı Wi-Fi'deki PlayTube TV'ler aranıyor…")
-        root.addView(status)
-        val list = LinearLayout(a).apply { orientation = LinearLayout.VERTICAL }
-        root.addView(list, lp(a, top = 8))
-        root.addView(body(a, "TV'de PlayTube açık olmalı. Bağlanma kodu TV'de: Menü › Ayarlar › Telefondan kumanda.")
-            .apply { textSize = 12f })
-        root.addView(button(a, "Tekrar ara", false).apply { setOnClickListener { sheet.dismiss(); showChooser(a) } }, lp(a, top = 14, h = 46))
-        root.addView(button(a, "TV'deki YouTube uygulamasına gönder (kodla)", false).apply {
-            setOnClickListener { sheet.dismiss(); if (YouTubeTvLink.saved(a) == null) showPairing(a) else sendCurrent(a) }
-        }, lp(a, top = 8, h = 46))
-        root.addView(button(a, "Chromecast", false).apply {
-            setOnClickListener { sheet.dismiss(); CastHelper.castCurrent(a) }
-        }, lp(a, top = 8, h = 46))
-        sheet.setContentView(root)
-        sheet.show()
-        a.lifecycleScope.launch {
-            val tvs = com.play.tube.link.TvLinkClient.discover(a)
-            if (!sheet.isShowing) return@launch
-            status.text = if (tvs.isEmpty()) "PlayTube açık bir TV bulunamadı. TV ile telefon aynı Wi-Fi'de mi?" else "Bir TV seçin:"
-            tvs.forEach { tv ->
-                list.addView(button(a, "📺  ${tv.name}", true).apply {
-                    setOnClickListener { sheet.dismiss(); askPin(a, tv) }
-                }, lp(a, top = 8, h = 52))
-            }
-        }
-    }
+    private fun showChooser(a: AppCompatActivity) = showPairing(a)
 
     private fun askPin(a: AppCompatActivity, tv: com.play.tube.link.TvLinkClient.Tv) {
         val sheet = BottomSheetDialog(a)
@@ -159,17 +130,15 @@ object TvRemote {
     private fun showPairing(a: AppCompatActivity) {
         val sheet = BottomSheetDialog(a)
         val root = column(a)
-        root.addView(title(a, "TV'ye bağlan"))
+        root.addView(title(a, "TV'de oynat"))
         root.addView(body(a,
-            "1. TV'de YouTube uygulamasını açın.\n" +
-            "2. Ayarlar › Telefonu TV'ye bağla › \"TV kodu ile bağla\"yı seçin.\n" +
-            "3. Ekranda çıkan 12 haneli kodu aşağıya yazın.\n\n" +
-            "Bir kez bağlamanız yeterli; TV hatırlanır."))
+            "TV'de PlayTube'u açın. Menü ekranının en üstünde \"Telefondan kumanda kodu\" yazar (4 hane). O kodu yazın.\n\n" +
+            "TV'deki YouTube uygulamasına göndermek isterseniz oradaki 12 haneli kodu da yazabilirsiniz."))
         val field = EditText(a).apply {
-            hint = "000 000 000 000"
+            hint = "Kod"
             inputType = InputType.TYPE_CLASS_NUMBER
-            textSize = 22f
-            letterSpacing = 0.1f
+            textSize = 24f
+            letterSpacing = 0.2f
             gravity = Gravity.CENTER
             typeface = Typeface.MONOSPACE
             setTextColor(a.getColor(R.color.on_surface))
@@ -185,16 +154,30 @@ object TvRemote {
             setOnClickListener { sheet.dismiss(); CastHelper.castCurrent(a) }
         }, lp(a, top = 10, h = 48))
         go.setOnClickListener {
-            status.text = "Bağlanıyor…"
+            val code = field.text.toString().filter { it.isDigit() }
             go.isEnabled = false
             a.lifecycleScope.launch {
                 try {
-                    val s = YouTubeTvLink.pair(a, field.text.toString())
-                    sheet.dismiss()
-                    Toast.makeText(a, "${s.name} bağlandı", Toast.LENGTH_SHORT).show()
-                    sendCurrent(a)
+                    if (code.length <= 6) {
+                        status.text = "Wi-Fi'de PlayTube TV aranıyor…"
+                        val tv = com.play.tube.link.TvLinkClient.findByPin(a, code)
+                        if (tv == null) {
+                            status.text = "TV bulunamadı. Kod doğru mu, TV'de PlayTube açık mı, ikisi aynı Wi-Fi'de mi?"
+                        } else {
+                            com.play.tube.link.TvLinkClient.save(a, tv, code)
+                            sheet.dismiss()
+                            sendLocal(a, tv, code)
+                        }
+                    } else {
+                        status.text = "YouTube TV'ye bağlanıyor…"
+                        val s = YouTubeTvLink.pair(a, code)
+                        sheet.dismiss()
+                        Toast.makeText(a, "${s.name} bağlandı", Toast.LENGTH_SHORT).show()
+                        sendCurrent(a)
+                    }
                 } catch (e: Exception) {
-                    status.text = "Bağlanamadı: kodu kontrol edin (${e.message})"
+                    status.text = "Bağlanamadı (${e.message})"
+                } finally {
                     go.isEnabled = true
                 }
             }
