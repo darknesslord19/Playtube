@@ -7,7 +7,10 @@ import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.FrameLayout
+import android.os.Handler
+import android.os.Looper
+import android.widget.Toast
+import androidx.media3.common.VideoSize
 import android.widget.ImageView
 import android.widget.ProgressBar
 import android.widget.TextView
@@ -37,6 +40,11 @@ import com.play.tube.playback.effectiveHeight
 import com.play.tube.ui.common.VideoUiModel
 import com.play.tube.ui.common.toUiModel
 import com.play.tube.util.Formatters
+import com.play.tube.data.LocalStore
+import com.play.tube.data.VideoEntry
+import com.play.tube.ui.player.CommentsSheet
+import com.play.tube.ui.channel.ChannelActivity
+import com.play.tube.ui.search.SearchActivity
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import org.schabi.newpipe.extractor.Page
@@ -59,6 +67,16 @@ class ShortsActivity : AppCompatActivity() {
     private var loadJob: Job? = null
     private var moreJob: Job? = null
     private var nextPage: Page? = null
+    private val channelUrls = HashMap<String, String>()
+    private val ticker = Handler(Looper.getMainLooper())
+    private val tick = object : Runnable {
+        override fun run() {
+            val d = player.duration
+            currentHolder()?.progress?.progress =
+                if (d > 0) (player.currentPosition * 1000 / d).toInt() else 0
+            ticker.postDelayed(this, 200)
+        }
+    }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -81,6 +99,17 @@ class ShortsActivity : AppCompatActivity() {
                 if (state == Player.STATE_READY) currentHolder()?.thumb?.isVisible = false
             }
 
+            override fun onIsPlayingChanged(isPlaying: Boolean) {
+                currentHolder()?.paused?.isVisible = !isPlaying && player.playbackState == Player.STATE_READY && !player.playWhenReady
+            }
+
+            override fun onVideoSizeChanged(size: VideoSize) {
+                // Vertical videos fill the screen like Shorts; wide ones stay whole.
+                currentHolder()?.playerView?.resizeMode =
+                    if (size.height >= size.width) AspectRatioFrameLayout.RESIZE_MODE_ZOOM
+                    else AspectRatioFrameLayout.RESIZE_MODE_FIT
+            }
+
             override fun onPlayerError(error: PlaybackException) {
                 currentHolder()?.let {
                     it.loading.isVisible = false
@@ -93,7 +122,10 @@ class ShortsActivity : AppCompatActivity() {
         list = findViewById(R.id.shortsList)
         val lm = LinearLayoutManager(this, RecyclerView.VERTICAL, false)
         list.layoutManager = lm
-        adapter = ShortsAdapter(items) { player.let { p -> if (p.isPlaying) p.pause() else p.play() } }
+        adapter = ShortsAdapter(items, onTap = {
+            if (player.playWhenReady) player.pause() else player.play()
+            currentHolder()?.paused?.isVisible = !player.playWhenReady
+        }, onAction = { pos, action -> onAction(pos, action) })
         list.adapter = adapter
         val snap = PagerSnapHelper()
         snap.attachToRecyclerView(list)
@@ -107,6 +139,15 @@ class ShortsActivity : AppCompatActivity() {
             }
         })
         findViewById<View>(R.id.shortsBack).setOnClickListener { finish() }
+        findViewById<View>(R.id.shortsSearch).setOnClickListener {
+            startActivity(SearchActivity.intent(this, music = false, prefill = "#shorts "))
+        }
+        androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.shortsTop)) { v, ins ->
+            val top = ins.getInsets(WindowInsetsCompat.Type.statusBars()).top
+            v.setPadding(v.paddingLeft, top.coerceAtLeast(v.resources.displayMetrics.density.toInt() * 12), v.paddingRight, 0)
+            ins
+        }
+        ticker.post(tick)
 
         val start = intent.getIntExtra(EXTRA_START, 0).coerceIn(0, (items.size - 1).coerceAtLeast(0))
         lm.scrollToPositionWithOffset(start, 0)
@@ -124,6 +165,8 @@ class ShortsActivity : AppCompatActivity() {
                 it.playerView.player = null
                 it.thumb.isVisible = true
                 it.error.isVisible = false
+                it.paused.isVisible = false
+                it.progress.progress = 0
             }
         }
         current = pos
@@ -137,6 +180,8 @@ class ShortsActivity : AppCompatActivity() {
         loadJob = lifecycleScope.launch {
             try {
                 val c = StreamCatalog(YtRepository.streamInfo(url))
+                channelUrls[url] = c.uploaderUrl
+                if (pos == current) bindDetails(holder, c)
                 val source = buildSource(c) ?: throw IllegalStateException("Akış bulunamadı")
                 if (pos != current) return@launch
                 player.setMediaSource(source)
@@ -166,6 +211,42 @@ class ShortsActivity : AppCompatActivity() {
         val audio = c.defaultAudioTrack()?.best ?: c.audioTracks.firstOrNull()?.best
             ?: return src(video.content)
         return MergingMediaSource(src(video.content), src(audio.content))
+    }
+
+    private fun bindDetails(h: ShortsAdapter.VH, c: StreamCatalog) {
+        if (c.likeCount > 0) h.like.text = compact(c.likeCount)
+        if (c.uploaderAvatarUrl.isNotBlank()) {
+            h.avatar.load(c.uploaderAvatarUrl) { transformations(coil.transform.CircleCropTransformation()) }
+            h.channel.load(c.uploaderAvatarUrl)
+        }
+        h.save.isSelected = LocalStore.isFavorite(this, items[current].url)
+        h.save.text = if (h.save.isSelected) "Kaydedildi" else "Kaydet"
+    }
+
+    private fun compact(n: Long): String = when {
+        n >= 1_000_000_000 -> String.format("%.1f Mr", n / 1e9)
+        n >= 1_000_000 -> String.format("%.1f Mn", n / 1e6)
+        n >= 1_000 -> String.format("%.0f B", n / 1e3)
+        else -> n.toString()
+    }.replace(".0 ", " ").replace('.', ',')
+
+    private fun onAction(pos: Int, action: Int) {
+        val m = items.getOrNull(pos) ?: return
+        when (action) {
+            ACT_COMMENT -> CommentsSheet(this, lifecycleScope, m.url, null).show()
+            ACT_SAVE -> {
+                val fav = LocalStore.toggleFavorite(this, VideoEntry(m.url, m.title, m.uploader, m.thumbnailUrl, m.durationSec))
+                currentHolder()?.save?.let { it.isSelected = fav; it.text = if (fav) "Kaydedildi" else "Kaydet" }
+                Toast.makeText(this, if (fav) R.string.added_to_favorites else R.string.removed_from_favorites, Toast.LENGTH_SHORT).show()
+            }
+            ACT_SHARE -> startActivity(Intent.createChooser(
+                Intent(Intent.ACTION_SEND).setType("text/plain").putExtra(Intent.EXTRA_TEXT, m.url.replace("watch?v=", "shorts/")),
+                getString(R.string.share_via)))
+            ACT_CHANNEL -> channelUrls[m.url]?.takeIf { it.isNotBlank() }?.let {
+                player.pause(); ChannelActivity.start(this, it, m.uploader)
+            }
+            ACT_LIKE -> Toast.makeText(this, "Beğeni için YouTube hesabı gerekir", Toast.LENGTH_SHORT).show()
+        }
     }
 
     private fun loadMore() {
@@ -198,6 +279,7 @@ class ShortsActivity : AppCompatActivity() {
     }
 
     override fun onDestroy() {
+        ticker.removeCallbacks(tick)
         loadJob?.cancel()
         moreJob?.cancel()
         player.release()
@@ -206,16 +288,23 @@ class ShortsActivity : AppCompatActivity() {
 
     class ShortsAdapter(
         private val data: List<VideoUiModel>,
-        private val onTap: () -> Unit
+        private val onTap: () -> Unit,
+        private val onAction: (Int, Int) -> Unit
     ) : RecyclerView.Adapter<ShortsAdapter.VH>() {
 
         class VH(v: View) : RecyclerView.ViewHolder(v) {
             val playerView: PlayerView = v.findViewById(R.id.shortPlayer)
             val thumb: ImageView = v.findViewById(R.id.shortThumb)
             val loading: ProgressBar = v.findViewById(R.id.shortLoading)
+            val paused: ImageView = v.findViewById(R.id.shortPaused)
             val title: TextView = v.findViewById(R.id.shortTitle)
             val author: TextView = v.findViewById(R.id.shortAuthor)
+            val avatar: ImageView = v.findViewById(R.id.shortAvatar)
             val error: TextView = v.findViewById(R.id.shortError)
+            val like: TextView = v.findViewById(R.id.actLike)
+            val save: TextView = v.findViewById(R.id.actSave)
+            val channel: ImageView = v.findViewById(R.id.actChannel)
+            val progress: ProgressBar = v.findViewById(R.id.shortProgress)
         }
 
         override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): VH {
@@ -225,19 +314,35 @@ class ShortsActivity : AppCompatActivity() {
             )
             val vh = VH(v)
             vh.playerView.useController = false
-            vh.playerView.resizeMode = AspectRatioFrameLayout.RESIZE_MODE_FIT
+            vh.playerView.resizeMode = AspectRatioFrameLayout.RESIZE_MODE_ZOOM
             v.setOnClickListener { onTap() }
+            fun bind(id: Int, act: Int) = v.findViewById<View>(id).setOnClickListener {
+                val p = vh.bindingAdapterPosition
+                if (p != RecyclerView.NO_POSITION) onAction(p, act)
+            }
+            bind(R.id.actLike, ACT_LIKE); bind(R.id.actComment, ACT_COMMENT); bind(R.id.actSave, ACT_SAVE)
+            bind(R.id.actShare, ACT_SHARE); bind(R.id.actChannel, ACT_CHANNEL); bind(R.id.shortChannelRow, ACT_CHANNEL)
             return vh
         }
 
         override fun onBindViewHolder(h: VH, position: Int) {
             val m = data[position]
             h.title.text = m.title
-            h.author.text = m.uploader
+            h.author.text = "@" + m.uploader.replace(" ", "").lowercase()
             h.thumb.isVisible = true
             h.error.isVisible = false
+            h.paused.isVisible = false
             h.loading.isVisible = true
+            h.progress.progress = 0
+            h.like.text = "Beğen"
+            h.save.text = "Kaydet"
             h.thumb.load(m.thumbnailUrl)
+            h.avatar.setImageDrawable(null)
+            h.channel.setImageDrawable(null)
+            if (m.uploaderAvatarUrl.isNotBlank()) {
+                h.avatar.load(m.uploaderAvatarUrl) { transformations(coil.transform.CircleCropTransformation()) }
+                h.channel.load(m.uploaderAvatarUrl)
+            }
         }
 
         override fun getItemCount() = data.size
@@ -245,6 +350,11 @@ class ShortsActivity : AppCompatActivity() {
 
     companion object {
         private const val EXTRA_START = "start"
+        const val ACT_LIKE = 0
+        const val ACT_COMMENT = 1
+        const val ACT_SAVE = 2
+        const val ACT_SHARE = 3
+        const val ACT_CHANNEL = 4
 
         fun start(ctx: Context, items: List<VideoUiModel>, index: Int, query: String, nextPage: Page?) {
             ShortsFeed.items = items
