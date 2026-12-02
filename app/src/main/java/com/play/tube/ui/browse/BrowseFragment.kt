@@ -198,7 +198,7 @@ class BrowseFragment : Fragment() {
     private fun keep(item: StreamInfoItem): Boolean =
         if (mode == MODE_MOVIES) !item.isShortFormContent && item.duration >= MIN_MOVIE_SEC
         // YouTube reports no length for Shorts in search, so rely on the short-form flag.
-        else item.isShortFormContent || item.duration in 1..MAX_SHORT_SEC
+        else item.isShortFormContent || item.duration <= MAX_SHORT_SEC
 
     private fun reload() {
         val b = _binding ?: return
@@ -301,7 +301,7 @@ class BrowseFragment : Fragment() {
         const val MODE_SHORTS = 1
         private const val ARG_MODE = "mode"
         private const val MIN_MOVIE_SEC = 40 * 60L
-        private const val MAX_SHORT_SEC = 75L
+        private const val MAX_SHORT_SEC = 180L
         private const val MIN_FIRST_SCREEN = 6
 
         fun newInstance(mode: Int) = BrowseFragment().apply {

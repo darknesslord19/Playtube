@@ -338,8 +338,12 @@ object YtRepository {
         }
 
     /** Full stream details for playback. */
-    suspend fun streamInfo(url: String): StreamInfo =
+    suspend fun streamInfo(rawUrl: String): StreamInfo =
         withContext(Dispatchers.IO) {
+            val url = rawUrl
+                .replace("://music.youtube.com/", "://www.youtube.com/")
+                .replace("://m.youtube.com/", "://www.youtube.com/")
+                .replace("youtube.com/shorts/", "youtube.com/watch?v=")
             val now = System.currentTimeMillis()
             synchronized(streamInfoCache) {
                 streamInfoCache[url]
