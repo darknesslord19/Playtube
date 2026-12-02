@@ -517,4 +517,7 @@
     <string name="audio_lang_tr">Türkçe dublaj (varsayılan)</string>
     <string name="audio_lang_original">Orijinal ses</string>
     <string name="audio_lang_note">Videoda Türkçe ses kaydı varsa otomatik seçilir. Oynatıcıdaki Ses kaydı menüsünden istediğiniz an değiştirebilirsiniz. Filmler sekmesi de buna göre Türkçe dublajlı sonuçları arar.</string>
+    <string name="settings_diagnostics">Bağlantı tanılaması</string>
+    <string name="diag_running">Test ediliyor…</string>
+    <string name="diag_done">Bitti. Sonucu ekran görüntüsü olarak paylaşabilirsiniz.</string>
 </resources>

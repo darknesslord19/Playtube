@@ -50,6 +50,12 @@ class NowPlayingActivity : AppCompatActivity() {
 
     private val playbackListener = object : PlaybackCenter.Listener {
         override fun onItemChanged(entry: QueueEntry?) = bind()
+
+        override fun onError(message: String) {
+            android.widget.Toast.makeText(
+                this@NowPlayingActivity, message, android.widget.Toast.LENGTH_LONG
+            ).show()
+        }
         override fun onPlaybackStateChanged(isPlaying: Boolean) = bindPlayButton()
         override fun onResolvingChanged(isResolving: Boolean) {
             binding.loading.isVisible = isResolving

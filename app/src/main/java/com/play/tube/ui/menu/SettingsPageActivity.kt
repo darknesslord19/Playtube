@@ -23,6 +23,8 @@ import com.play.tube.playback.PlaybackCenter
 import com.play.tube.util.AppPrefs
 import com.play.tube.util.CrashReporter
 import com.play.tube.util.Themes
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
@@ -142,6 +144,11 @@ class SettingsPageActivity : AppCompatActivity() {
         // Local crash logs (Firebase-free crash reporting) — see
         // util/CrashReporter.kt. Row shows how many reports are on the device.
         content.addView(sectionLabel(getString(R.string.section_support)))
+        content.addView(
+            menuRow(getString(R.string.settings_diagnostics), "") {
+                runDiagnostics()
+            }
+        )
         content.addView(
             menuRow(getString(R.string.settings_crash_logs), crashLogCountLabel()) {
                 showCrashLogsSheet()
@@ -454,6 +461,84 @@ class SettingsPageActivity : AppCompatActivity() {
             }
             .setNegativeButton(android.R.string.cancel, null)
             .show()
+    }
+
+    // ----- Diagnostics: shows exactly where music / Shorts / video loading fails -----
+
+    private fun runDiagnostics() {
+        val tv = TextView(this).apply {
+            text = getString(R.string.diag_running)
+            textSize = 13f
+            setTextColor(getColor(R.color.on_surface))
+            setTextIsSelectable(true)
+            setPadding(dp(20), dp(12), dp(20), dp(12))
+        }
+        val scroll = android.widget.ScrollView(this).apply { addView(tv) }
+        com.play.tube.ui.common.PremiumDialog(this)
+            .setTitle(R.string.settings_diagnostics)
+            .setView(scroll)
+            .setPositiveButton(android.R.string.ok, null)
+            .show()
+
+        val sb = StringBuilder()
+        fun log(s: String) { sb.appendLine(s); tv.text = sb.toString() }
+
+        fun rangeProbe(url: String): String = try {
+            val client = okhttp3.OkHttpClient.Builder()
+                .connectTimeout(15, java.util.concurrent.TimeUnit.SECONDS)
+                .readTimeout(20, java.util.concurrent.TimeUnit.SECONDS)
+                .build()
+            val req = okhttp3.Request.Builder().url(url)
+                .header("User-Agent", com.play.tube.net.OkHttpDownloader.USER_AGENT)
+                .header("Range", "bytes=0-2047").build()
+            client.newCall(req).execute().use { r ->
+                val n = r.body?.bytes()?.size ?: 0
+                "HTTP ${r.code}, $n bayt"
+            }
+        } catch (e: Exception) {
+            "HATA ${e.javaClass.simpleName}: ${(e.message ?: "").take(120)}"
+        }
+
+        lifecycleScope.launch {
+            log("Sürüm ${com.play.tube.BuildConfig.VERSION_NAME}, ülke ${AppPrefs.countryOrDefault}")
+
+            suspend fun probe(label: String, url: String) {
+                try {
+                    val info = com.play.tube.data.YtRepository.streamInfo(url)
+                    log("$label akış bilgisi TAMAM: ${(info.name ?: "").take(36)}")
+                    log("  ses=${info.audioStreams.size} video=${info.videoOnlyStreams.size} birleşik=${info.videoStreams.size}")
+                    val a = info.audioStreams.firstOrNull { it.isUrl }
+                    if (a == null) { log("  kullanılabilir ses akışı YOK"); return }
+                    log("  ses adresi testi: " + kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { rangeProbe(a.content) })
+                } catch (e: Exception) {
+                    log("$label akış bilgisi HATA: ${e.javaClass.simpleName}: ${(e.message ?: "").take(160)}")
+                }
+            }
+
+            try {
+                val r = com.play.tube.data.YtRepository.searchMusic("pop hits")
+                log("Müzik araması: ${r.items.size} sonuç")
+                r.items.firstOrNull()?.let { probe("Müzik", it.url) }
+            } catch (e: Exception) {
+                log("Müzik araması HATA: ${e.javaClass.simpleName}: ${(e.message ?: "").take(160)}")
+            }
+            try {
+                val r = com.play.tube.data.YtRepository.searchVideos("#shorts")
+                val shorts = r.items.filter { it.isShortFormContent || it.duration in 1..75L }
+                log("Shorts araması: ${r.items.size} sonuç, kısa video: ${shorts.size}")
+                shorts.firstOrNull()?.let { probe("Shorts", it.url) }
+            } catch (e: Exception) {
+                log("Shorts araması HATA: ${e.javaClass.simpleName}: ${(e.message ?: "").take(160)}")
+            }
+            try {
+                val r = com.play.tube.data.YtRepository.searchVideos("müzik klip")
+                log("Video araması: ${r.items.size} sonuç")
+                r.items.firstOrNull { it.duration > 60 }?.let { probe("Video", it.url) }
+            } catch (e: Exception) {
+                log("Video araması HATA: ${e.javaClass.simpleName}: ${(e.message ?: "").take(160)}")
+            }
+            log(getString(R.string.diag_done))
+        }
     }
 
     // ----- Bottom menu / movie categories / dubbing -----
