@@ -872,6 +872,23 @@ class PlayerActivity : AppCompatActivity() {
         }
     }
 
+    /**
+     * Some phones (MIUI / HyperOS) bring the status and navigation bars back
+     * whenever the window regains focus — after a dialog, a sheet, the
+     * notification shade or the volume panel. Hide them again every time.
+     */
+    override fun onWindowFocusChanged(hasFocus: Boolean) {
+        super.onWindowFocusChanged(hasFocus)
+        if (hasFocus && !isInPictureInPictureMode &&
+            resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+        ) {
+            applyImmersive(true)
+            binding.root.postDelayed({
+                if (!isFinishing && resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE) applyImmersive(true)
+            }, 300)
+        }
+    }
+
     /** Real fullscreen: hide status + navigation bars while landscape. */
     private fun applyImmersive(landscape: Boolean) {
         val controller = WindowCompat.getInsetsController(window, window.decorView)
@@ -879,6 +896,12 @@ class PlayerActivity : AppCompatActivity() {
             controller.systemBarsBehavior =
                 WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
             controller.hide(WindowInsetsCompat.Type.systemBars())
+            // Draw under the camera cutout too, so the picture really reaches the edges.
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                window.attributes = window.attributes.apply {
+                    layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+                }
+            }
         } else {
             controller.show(WindowInsetsCompat.Type.systemBars())
         }
