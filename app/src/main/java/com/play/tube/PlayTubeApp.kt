@@ -70,6 +70,11 @@ class PlayTubeApp : Application(), ImageLoaderFactory {
             // The app was really left: the next open checks for updates again.
             com.play.tube.util.UpdateChecker.checkedThisOpen = false
         }
+        // On a TV, phones running PlayTube can find and control this app over the Wi-Fi.
+        if (com.play.tube.tv.TvSupport.isTv(this)) runCatching {
+            com.play.tube.link.TvLinkServer.start(this)
+            android.widget.Toast.makeText(this, "Telefondan kumanda kodu: " + com.play.tube.link.TvLinkServer.pin(this), android.widget.Toast.LENGTH_LONG).show()
+        }
         registerActivityLifecycleCallbacks(object : android.app.Application.ActivityLifecycleCallbacks {
             override fun onActivityStarted(activity: android.app.Activity) {
                 started++
@@ -85,7 +90,9 @@ class PlayTubeApp : Application(), ImageLoaderFactory {
             override fun onActivityCreated(a: android.app.Activity, s: android.os.Bundle?) {
                 runCatching { com.play.tube.tv.TvSupport.attach(a) }
             }
-            override fun onActivityResumed(a: android.app.Activity) {}
+            override fun onActivityResumed(a: android.app.Activity) {
+                com.play.tube.link.TvLinkServer.setTopActivity(a)
+            }
             override fun onActivityPaused(a: android.app.Activity) {}
             override fun onActivitySaveInstanceState(a: android.app.Activity, s: android.os.Bundle) {}
             override fun onActivityDestroyed(a: android.app.Activity) {}

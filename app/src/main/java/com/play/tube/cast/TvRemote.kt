@@ -31,7 +31,127 @@ import kotlinx.coroutines.launch
 object TvRemote {
 
     fun open(a: AppCompatActivity) {
-        if (YouTubeTvLink.saved(a) == null) showPairing(a) else sendCurrent(a)
+        val saved = com.play.tube.link.TvLinkClient.saved(a)
+        if (saved == null) { showChooser(a); return }
+        // Known PlayTube TV: try it directly, fall back to the chooser.
+        a.lifecycleScope.launch {
+            val ok = runCatching { com.play.tube.link.TvLinkClient.call(saved.first, saved.second, "/hello").optBoolean("ok") }.getOrDefault(false)
+            if (ok) sendLocal(a, saved.first, saved.second) else showChooser(a)
+        }
+    }
+
+    // ----- chooser: PlayTube TVs on the Wi-Fi, YouTube TV app, Chromecast -----
+
+    private fun showChooser(a: AppCompatActivity) {
+        val sheet = BottomSheetDialog(a)
+        val root = column(a)
+        root.addView(title(a, "TV'de oynat"))
+        val status = body(a, "Aynı Wi-Fi'deki PlayTube TV'ler aranıyor…")
+        root.addView(status)
+        val list = LinearLayout(a).apply { orientation = LinearLayout.VERTICAL }
+        root.addView(list, lp(a, top = 8))
+        root.addView(body(a, "TV'de PlayTube açık olmalı. Bağlanma kodu TV'de: Menü › Ayarlar › Telefondan kumanda.")
+            .apply { textSize = 12f })
+        root.addView(button(a, "Tekrar ara", false).apply { setOnClickListener { sheet.dismiss(); showChooser(a) } }, lp(a, top = 14, h = 46))
+        root.addView(button(a, "TV'deki YouTube uygulamasına gönder (kodla)", false).apply {
+            setOnClickListener { sheet.dismiss(); if (YouTubeTvLink.saved(a) == null) showPairing(a) else sendCurrent(a) }
+        }, lp(a, top = 8, h = 46))
+        root.addView(button(a, "Chromecast", false).apply {
+            setOnClickListener { sheet.dismiss(); CastHelper.castCurrent(a) }
+        }, lp(a, top = 8, h = 46))
+        sheet.setContentView(root)
+        sheet.show()
+        a.lifecycleScope.launch {
+            val tvs = com.play.tube.link.TvLinkClient.discover(a)
+            if (!sheet.isShowing) return@launch
+            status.text = if (tvs.isEmpty()) "PlayTube açık bir TV bulunamadı. TV ile telefon aynı Wi-Fi'de mi?" else "Bir TV seçin:"
+            tvs.forEach { tv ->
+                list.addView(button(a, "📺  ${tv.name}", true).apply {
+                    setOnClickListener { sheet.dismiss(); askPin(a, tv) }
+                }, lp(a, top = 8, h = 52))
+            }
+        }
+    }
+
+    private fun askPin(a: AppCompatActivity, tv: com.play.tube.link.TvLinkClient.Tv) {
+        val sheet = BottomSheetDialog(a)
+        val root = column(a)
+        root.addView(title(a, tv.name))
+        root.addView(body(a, "TV'de Menü › Ayarlar › Telefondan kumanda bölümündeki 4 haneli kodu yazın."))
+        val field = EditText(a).apply {
+            hint = "0000"; inputType = InputType.TYPE_CLASS_NUMBER; textSize = 26f; letterSpacing = 0.4f
+            gravity = Gravity.CENTER; typeface = Typeface.MONOSPACE
+            setTextColor(a.getColor(R.color.on_surface)); background = box(a, Themes.elevatedColor(a), 16)
+            setPadding(dp(a, 14), dp(a, 14), dp(a, 14), dp(a, 14))
+        }
+        root.addView(field, lp(a, top = 16))
+        val status = body(a, ""); root.addView(status)
+        val go = button(a, "Bağla ve oynat", true)
+        root.addView(go, lp(a, top = 14, h = 52))
+        go.setOnClickListener {
+            val pin = field.text.toString().trim()
+            a.lifecycleScope.launch {
+                val r = runCatching { com.play.tube.link.TvLinkClient.call(tv, pin, "/hello") }.getOrNull()
+                when {
+                    r == null -> status.text = "TV'ye ulaşılamadı"
+                    !r.optBoolean("ok") -> status.text = "Kod yanlış"
+                    else -> {
+                        com.play.tube.link.TvLinkClient.save(a, tv, pin)
+                        sheet.dismiss(); sendLocal(a, tv, pin)
+                    }
+                }
+            }
+        }
+        sheet.setContentView(root); sheet.show()
+    }
+
+    /** Plays the current video in PlayTube on the TV and opens the phone remote. */
+    private fun sendLocal(a: AppCompatActivity, tv: com.play.tube.link.TvLinkClient.Tv, pin: String) {
+        val entry = PlaybackCenter.currentEntry
+        if (entry == null) { Toast.makeText(a, "Gönderilecek video yok", Toast.LENGTH_SHORT).show(); return }
+        val start = runCatching { PlaybackCenter.player.currentPosition / 1000 }.getOrDefault(0L)
+        val st = State(start, entry.durationSec, entry.title)
+        val c = com.play.tube.link.TvLinkClient
+        val backend = object : Backend {
+            override val name = tv.name
+            override suspend fun play() { c.call(tv, pin, "/resume") }
+            override suspend fun pause() { c.call(tv, pin, "/pause") }
+            override suspend fun seek(sec: Long) { c.call(tv, pin, "/seek", mapOf("t" to sec.toString())) }
+            override suspend fun volume(v: Int) { c.call(tv, pin, "/volume", mapOf("v" to v.toString())) }
+            override suspend fun poll(): org.json.JSONObject? = c.call(tv, pin, "/state").optJSONObject("state")
+        }
+        val sheet = showRemote(a, st, backend)
+        a.lifecycleScope.launch {
+            try {
+                c.call(tv, pin, "/play", mapOf(
+                    "url" to entry.url, "title" to entry.title, "uploader" to entry.uploader,
+                    "thumb" to entry.thumbnailUrl, "dur" to entry.durationSec.toString(), "t" to start.toString()
+                ))
+                runCatching { PlaybackCenter.player.pause() }
+                st.playing = true; st.mark = SystemClock.elapsedRealtime()
+                st.status?.text = "TV'de oynatılıyor"
+            } catch (e: Exception) {
+                st.status?.text = "Gönderilemedi (${e.message})"
+            }
+        }
+        sheet.show()
+    }
+
+    interface Backend {
+        val name: String
+        suspend fun play()
+        suspend fun pause()
+        suspend fun seek(sec: Long)
+        suspend fun volume(v: Int)
+        suspend fun poll(): org.json.JSONObject? = null
+    }
+
+    private fun youtubeBackend(a: AppCompatActivity) = object : Backend {
+        override val name = YouTubeTvLink.saved(a)?.name ?: "TV"
+        override suspend fun play() = YouTubeTvLink.play(a)
+        override suspend fun pause() = YouTubeTvLink.pause(a)
+        override suspend fun seek(sec: Long) = YouTubeTvLink.seekTo(a, sec)
+        override suspend fun volume(v: Int) = YouTubeTvLink.setVolume(a, v)
     }
 
     // ----- pairing -----
@@ -93,7 +213,7 @@ object TvRemote {
         }
         val start = runCatching { PlaybackCenter.player.currentPosition / 1000 }.getOrDefault(0L)
         val state = State(start, entry.durationSec, entry.title)
-        val sheet = showRemote(a, state)
+        val sheet = showRemote(a, state, youtubeBackend(a))
         a.lifecycleScope.launch {
             try {
                 YouTubeTvLink.playVideo(a, id, start)
@@ -115,9 +235,9 @@ object TvRemote {
         fun setPos(p: Long) { base = p.coerceIn(0, if (duration > 0) duration else Long.MAX_VALUE); mark = SystemClock.elapsedRealtime() }
     }
 
-    private fun showRemote(a: AppCompatActivity, st: State): BottomSheetDialog {
+    private fun showRemote(a: AppCompatActivity, st: State, be: Backend): BottomSheetDialog {
         val sheet = BottomSheetDialog(a)
-        val tvName = YouTubeTvLink.saved(a)?.name ?: "TV"
+        val tvName = be.name
         val root = column(a)
         root.addView(body(a, "📺  $tvName").apply { setTextColor(a.getColor(R.color.on_surface_variant)) })
         root.addView(title(a, st.title).apply { maxLines = 2 })
@@ -142,7 +262,7 @@ object TvRemote {
             override fun onStopTrackingTouch(s: SeekBar?) {
                 dragging = false
                 st.setPos(seek.progress.toLong())
-                cmd { YouTubeTvLink.seekTo(a, st.base) }
+                cmd { be.seek(st.base) }
             }
         })
 
@@ -151,18 +271,18 @@ object TvRemote {
         val playBtn = round(a, R.drawable.ic_ln_play, 68, primary = true)
         fun syncPlay() = playBtn.getChildAt(0).let { (it as ImageView).setImageResource(if (st.playing) R.drawable.ic_pause else R.drawable.ic_ln_play) }
         row.addView(round(a, R.drawable.ic_replay_10, 52).apply {
-            setOnClickListener { st.setPos(st.pos() - 10); cmd { YouTubeTvLink.seekTo(a, st.base) } }
+            setOnClickListener { st.setPos(st.pos() - 10); cmd { be.seek(st.base) } }
         })
         row.addView(playBtn.apply {
             (layoutParams as? LinearLayout.LayoutParams)
             setOnClickListener {
-                if (st.playing) { st.base = st.pos(); st.playing = false; cmd { YouTubeTvLink.pause(a) } }
-                else { st.playing = true; st.mark = SystemClock.elapsedRealtime(); cmd { YouTubeTvLink.play(a) } }
+                if (st.playing) { st.base = st.pos(); st.playing = false; cmd { be.pause() } }
+                else { st.playing = true; st.mark = SystemClock.elapsedRealtime(); cmd { be.play() } }
                 syncPlay()
             }
         }, LinearLayout.LayoutParams(dp(a, 68), dp(a, 68)).also { it.marginStart = dp(a, 22); it.marginEnd = dp(a, 22) })
         row.addView(round(a, R.drawable.ic_forward_10, 52).apply {
-            setOnClickListener { st.setPos(st.pos() + 10); cmd { YouTubeTvLink.seekTo(a, st.base) } }
+            setOnClickListener { st.setPos(st.pos() + 10); cmd { be.seek(st.base) } }
         })
         root.addView(row, lp(a, top = 14))
 
@@ -173,7 +293,7 @@ object TvRemote {
             setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
                 override fun onProgressChanged(s: SeekBar?, p: Int, user: Boolean) {}
                 override fun onStartTrackingTouch(s: SeekBar?) {}
-                override fun onStopTrackingTouch(s: SeekBar?) { val v = progress; cmd { YouTubeTvLink.setVolume(a, v) } }
+                override fun onStopTrackingTouch(s: SeekBar?) { val v = progress; cmd { be.volume(v) } }
             })
         }, lp(a, top = 4))
 
@@ -182,13 +302,13 @@ object TvRemote {
         acts.addView(button(a, "Telefonda devam et", false).apply {
             setOnClickListener {
                 val p = st.pos()
-                cmd { YouTubeTvLink.pause(a) }
+                cmd { be.pause() }
                 runCatching { PlaybackCenter.player.seekTo(p * 1000); PlaybackCenter.player.play() }
                 sheet.dismiss()
             }
         }, LinearLayout.LayoutParams(0, dp(a, 48), 1f).also { it.marginEnd = dp(a, 8) })
         acts.addView(button(a, "Başka TV", false).apply {
-            setOnClickListener { YouTubeTvLink.forget(a); sheet.dismiss(); showPairing(a) }
+            setOnClickListener { YouTubeTvLink.forget(a); com.play.tube.link.TvLinkClient.forget(a); sheet.dismiss(); showChooser(a) }
         }, LinearLayout.LayoutParams(0, dp(a, 48), 1f))
         root.addView(acts, lp(a, top = 18))
 
@@ -196,11 +316,17 @@ object TvRemote {
         var ticker: Job? = null
         sheet.setOnShowListener {
             ticker = a.lifecycleScope.launch {
+                var n = 0
                 while (true) {
+                    if (n++ % 2 == 0) runCatching { be.poll() }.getOrNull()?.let { o ->
+                        if (o.has("pos")) { st.base = o.optLong("pos"); st.mark = SystemClock.elapsedRealtime() }
+                        if (o.has("playing")) { st.playing = o.optBoolean("playing"); syncPlay() }
+                        if (o.optLong("dur") > 0 && seek.max != o.optLong("dur").toInt()) seek.max = o.optLong("dur").toInt()
+                    }
                     if (!dragging) {
                         val p = st.pos()
                         seek.progress = p.toInt()
-                        times.text = "${fmt(p)} / ${fmt(st.duration)}"
+                        times.text = "${fmt(p)} / ${fmt(seek.max.toLong())}"
                     }
                     delay(1000)
                 }

@@ -112,6 +112,18 @@ class SettingsPageActivity : AppCompatActivity() {
     // ----- General -----
 
     private fun renderGeneral(content: LinearLayout) {
+        if (com.play.tube.tv.TvSupport.isTv(this)) {
+            content.addView(sectionLabel("Telefondan kumanda"))
+            content.addView(menuRow("Bağlanma kodu", com.play.tube.link.TvLinkServer.pin(this)) {
+                com.play.tube.ui.common.PremiumDialog(this)
+                    .setTitle("Telefondan kumanda")
+                    .setMessage("Telefonda PlayTube'u açın, bir videoda \"TV'de oynat\"a dokunun, listeden " +
+                        com.play.tube.link.TvLinkServer.deviceName() + " TV'sini seçip bu kodu yazın:\n\n" +
+                        com.play.tube.link.TvLinkServer.pin(this) + "\n\nTelefon ile TV aynı Wi-Fi'de olmalı.")
+                    .setPositiveButton(android.R.string.ok, null)
+                    .show()
+            })
+        }
         content.addView(sectionLabel(getString(R.string.section_appearance)))
         content.addView(
             menuRow(getString(R.string.settings_theme), themeLabel() + " · " + ThemeActivity.accentName(this)) {
