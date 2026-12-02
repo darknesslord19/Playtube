@@ -43,7 +43,11 @@ object TvSupport {
         val d = activity.resources.displayMetrics.density
         val accent = runCatching { Themes.accentColor(activity) }.getOrDefault(0xFFE02424.toInt())
         // TV picture edges are often cut off (overscan): keep content inside the safe area.
-        activity.findViewById<android.view.ViewGroup>(android.R.id.content)?.let { c ->
+        // Players stay edge to edge (full screen video).
+        val fullScreen = activity is com.play.tube.ui.player.PlayerActivity ||
+            activity is com.play.tube.ui.shorts.ShortsActivity ||
+            activity.javaClass.simpleName.contains("NowPlaying")
+        if (!fullScreen) activity.findViewById<android.view.ViewGroup>(android.R.id.content)?.let { c ->
             c.setPadding((32 * d).toInt(), (18 * d).toInt(), (32 * d).toInt(), (18 * d).toInt())
         }
         root.viewTreeObserver.addOnGlobalFocusChangeListener { old, new ->
@@ -59,7 +63,8 @@ object TvSupport {
         // Skip scrolling containers and whole-screen layouts; mark the actual item.
         if (v.width == 0 || v is androidx.recyclerview.widget.RecyclerView || v is android.widget.ScrollView ||
             v is androidx.core.widget.NestedScrollView ||
-            (v.width >= v.rootView.width * 0.98f && v.height >= v.rootView.height * 0.6f)) return
+            v is androidx.media3.ui.PlayerView || v.parent is androidx.media3.ui.PlayerView ||
+            (v.width >= v.rootView.width * 0.8f && v.height >= v.rootView.height * 0.5f)) return
         if (v.getTag(TAG) == null) v.setTag(TAG, Holder(v.foreground))
         v.foreground = GradientDrawable().apply {
             cornerRadius = 14 * d
