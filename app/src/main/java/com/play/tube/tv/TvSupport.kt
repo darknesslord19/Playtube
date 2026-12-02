@@ -16,9 +16,26 @@ object TvSupport {
 
     private var cached: Boolean? = null
 
-    fun isTv(context: Context): Boolean = cached ?: (
-        (context.applicationContext.getSystemService(Context.UI_MODE_SERVICE) as? UiModeManager)?.currentModeType ==
-            Configuration.UI_MODE_TYPE_TELEVISION).also { cached = it }
+    /**
+     * Many Android TV boxes don't report "television" mode, so also look at the
+     * leanback / TV features and at the missing touchscreen.
+     */
+    fun isTv(context: Context): Boolean = cached ?: run {
+        val app = context.applicationContext
+        val pm = app.packageManager
+        ((app.getSystemService(Context.UI_MODE_SERVICE) as? UiModeManager)?.currentModeType ==
+            Configuration.UI_MODE_TYPE_TELEVISION) ||
+            pm.hasSystemFeature("android.software.leanback") ||
+            pm.hasSystemFeature("android.hardware.type.television") ||
+            !pm.hasSystemFeature("android.hardware.touchscreen")
+    }.also { cached = it }
+
+    /** TV mode: detected automatically, or switched on by hand in Settings. */
+    fun linkEnabled(context: Context): Boolean =
+        context.getSharedPreferences("tv_link_server", Context.MODE_PRIVATE).getBoolean("enabled", isTv(context))
+
+    fun setLinkEnabled(context: Context, on: Boolean) =
+        context.getSharedPreferences("tv_link_server", Context.MODE_PRIVATE).edit().putBoolean("enabled", on).apply()
 
     fun attach(activity: Activity) {
         if (!isTv(activity)) return

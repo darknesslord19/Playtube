@@ -46,6 +46,15 @@ object TvLinkServer {
 
     fun deviceName(): String = (Build.MODEL ?: "TV").ifBlank { "TV" }
 
+    fun stop() {
+        runCatching { reg?.let { nsd?.unregisterService(it) } }
+        reg = null
+        runCatching { server?.close() }
+        server = null
+    }
+
+    val running get() = server != null
+
     fun start(ctx: Context) {
         if (server != null) return
         app = ctx.applicationContext

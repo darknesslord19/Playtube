@@ -98,7 +98,9 @@ class MenuFragment : Fragment() {
         binding.rowCheckUpdate.setOnClickListener { checkForUpdate(manual = true) }
 
         binding.version.text = getString(R.string.version_fmt, BuildConfig.VERSION_NAME)
-        binding.headerVersion.text = getString(R.string.version_fmt, BuildConfig.VERSION_NAME) + " · Türkçe"
+        binding.headerVersion.text = getString(R.string.version_fmt, BuildConfig.VERSION_NAME) + " · Türkçe" +
+            (if (com.play.tube.tv.TvSupport.linkEnabled(requireContext()))
+                "\nTelefondan kumanda kodu: " + com.play.tube.link.TvLinkServer.pin(requireContext()) else "")
         binding.menuHeaderCard.setOnClickListener { AboutActivity.start(requireContext()) }
     }
 

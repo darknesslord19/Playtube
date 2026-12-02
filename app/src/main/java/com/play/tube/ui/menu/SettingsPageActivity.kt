@@ -112,14 +112,21 @@ class SettingsPageActivity : AppCompatActivity() {
     // ----- General -----
 
     private fun renderGeneral(content: LinearLayout) {
-        if (com.play.tube.tv.TvSupport.isTv(this)) {
-            content.addView(sectionLabel("Telefondan kumanda"))
+        // Always visible: on a TV this shows the code phones need; any device can be switched to TV mode.
+        content.addView(sectionLabel("Telefondan kumanda (TV)"))
+        val linkOn = com.play.tube.tv.TvSupport.linkEnabled(this)
+        content.addView(menuRow("Bu cihaz TV", getString(if (linkOn) R.string.on else R.string.off)) {
+            val on = !com.play.tube.tv.TvSupport.linkEnabled(this)
+            com.play.tube.tv.TvSupport.setLinkEnabled(this, on)
+            if (on) com.play.tube.link.TvLinkServer.start(this) else com.play.tube.link.TvLinkServer.stop()
+            render()
+        })
+        if (linkOn) {
             content.addView(menuRow("Bağlanma kodu", com.play.tube.link.TvLinkServer.pin(this)) {
                 com.play.tube.ui.common.PremiumDialog(this)
-                    .setTitle("Telefondan kumanda")
-                    .setMessage("Telefonda PlayTube'u açın, bir videoda \"TV'de oynat\"a dokunun, listeden " +
-                        com.play.tube.link.TvLinkServer.deviceName() + " TV'sini seçip bu kodu yazın:\n\n" +
-                        com.play.tube.link.TvLinkServer.pin(this) + "\n\nTelefon ile TV aynı Wi-Fi'de olmalı.")
+                    .setTitle("Bağlanma kodu: " + com.play.tube.link.TvLinkServer.pin(this))
+                    .setMessage("Telefonda PlayTube'da bir video açın › \"TV'de oynat\" › listeden \"" +
+                        com.play.tube.link.TvLinkServer.deviceName() + "\" seçin › bu kodu yazın.\n\nTelefon ile TV aynı Wi-Fi'de olmalı ve TV'de PlayTube açık olmalı.")
                     .setPositiveButton(android.R.string.ok, null)
                     .show()
             })

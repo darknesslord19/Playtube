@@ -71,7 +71,7 @@ class PlayTubeApp : Application(), ImageLoaderFactory {
             com.play.tube.util.UpdateChecker.checkedThisOpen = false
         }
         // On a TV, phones running PlayTube can find and control this app over the Wi-Fi.
-        if (com.play.tube.tv.TvSupport.isTv(this)) runCatching {
+        if (com.play.tube.tv.TvSupport.linkEnabled(this)) runCatching {
             com.play.tube.link.TvLinkServer.start(this)
             android.widget.Toast.makeText(this, "Telefondan kumanda kodu: " + com.play.tube.link.TvLinkServer.pin(this), android.widget.Toast.LENGTH_LONG).show()
         }
