@@ -78,7 +78,15 @@ class BrowseFragment : Fragment() {
 
         b.browseTitle.setText(if (mode == MODE_MOVIES) R.string.tab_movies else R.string.tab_shorts)
 
-        adapter = VideoAdapter(onClick = { model -> PlayerActivity.start(requireContext(), model) })
+        adapter = VideoAdapter(onClick = { model ->
+            if (mode == MODE_SHORTS) {
+                val list = items.values.toList()
+                com.play.tube.ui.shorts.ShortsActivity.start(
+                    requireContext(), list, list.indexOfFirst { it.url == model.url }.coerceAtLeast(0),
+                    buildQuery(), nextPage
+                )
+            } else PlayerActivity.start(requireContext(), model)
+        })
         val layoutManager = GridLayoutManager(requireContext(), Layouts.videoSpan(requireContext()))
         b.list.layoutManager = layoutManager
         b.list.adapter = adapter
