@@ -8,6 +8,7 @@ import android.net.Uri
 import android.os.Bundle
 import android.util.TypedValue
 import android.view.Gravity
+import android.view.View
 import android.view.ViewGroup
 import android.widget.LinearLayout
 import android.widget.TextView
@@ -75,6 +76,37 @@ class SettingsPageActivity : AppCompatActivity() {
             TYPE_MUSIC -> renderMusic(content)
             else -> renderGeneral(content)
         }
+        groupRows(content)
+    }
+
+    /** Wraps consecutive rows into one glossy card with hairline dividers. */
+    private fun groupRows(content: LinearLayout) {
+        val views = (0 until content.childCount).map { content.getChildAt(it) }
+        content.removeAllViews()
+        var group: LinearLayout? = null
+        views.forEach { v ->
+            if (v.tag == ROW_TAG) {
+                val g = group ?: LinearLayout(this).apply {
+                    orientation = LinearLayout.VERTICAL
+                    setBackgroundResource(R.drawable.bg_glass_card)
+                    clipToOutline = true
+                    layoutParams = LinearLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+                    ).also { it.topMargin = dp(8) }
+                    content.addView(this)
+                    group = this
+                }
+                if (g.childCount > 0) {
+                    g.addView(View(this).apply { setBackgroundColor(getColor(R.color.glass_stroke)) },
+                        LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, dp(1)).also { it.marginStart = dp(66) })
+                }
+                (v.layoutParams as? LinearLayout.LayoutParams)?.topMargin = 0
+                g.addView(v)
+            } else {
+                group = null
+                content.addView(v)
+            }
+        }
     }
 
     // ----- General -----
@@ -82,13 +114,8 @@ class SettingsPageActivity : AppCompatActivity() {
     private fun renderGeneral(content: LinearLayout) {
         content.addView(sectionLabel(getString(R.string.section_appearance)))
         content.addView(
-            menuRow(getString(R.string.settings_theme), themeLabel()) {
-                showThemePicker()
-            }
-        )
-        content.addView(
-            menuRow(getString(R.string.settings_accent), accentLabel()) {
-                showAccentPicker()
+            menuRow(getString(R.string.settings_theme), themeLabel() + " · " + ThemeActivity.accentName(this)) {
+                ThemeActivity.start(this)
             }
         )
         content.addView(
@@ -903,30 +930,39 @@ class SettingsPageActivity : AppCompatActivity() {
     private fun sectionLabel(text: String): TextView = TextView(this).apply {
         this.text = text.uppercase()
         textSize = 12f
-        letterSpacing = 0.1f
+        letterSpacing = 0.12f
         setTypeface(null, Typeface.BOLD)
-        setTextColor(Themes.accentColor(this@SettingsPageActivity))
+        setTextColor(getColor(R.color.on_surface_variant))
         layoutParams = LinearLayout.LayoutParams(
             ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT
-        ).also { it.topMargin = dp(20); it.marginStart = dp(6); it.bottomMargin = dp(2) }
+        ).also { it.topMargin = dp(22); it.marginStart = dp(8); it.bottomMargin = dp(0) }
     }
 
     private fun iconFor(label: String): Int {
         val map = mapOf(
-            getString(R.string.settings_theme) to R.drawable.ic_palette,
-            getString(R.string.settings_accent) to R.drawable.ic_tune,
-            getString(R.string.settings_animations) to R.drawable.ic_speed,
-            getString(R.string.settings_wifi_only_downloads) to R.drawable.ic_wifi_off,
-            getString(R.string.settings_crash_logs) to R.drawable.ic_info,
-            getString(R.string.menu_clear_data) to R.drawable.ic_delete,
-            getString(R.string.settings_default_quality_wifi) to R.drawable.ic_video_cam,
-            getString(R.string.settings_default_quality_data) to R.drawable.ic_video_cam,
-            getString(R.string.settings_smart_streaming) to R.drawable.ic_speed,
-            getString(R.string.settings_autoplay_next_video) to R.drawable.ic_play_arrow,
-            getString(R.string.settings_audio_quality) to R.drawable.ic_audiotrack,
-            getString(R.string.settings_autoplay_next_song) to R.drawable.ic_skip_next
+            getString(R.string.settings_theme) to R.drawable.ic_ln_palette,
+            getString(R.string.settings_accent) to R.drawable.ic_ln_palette,
+            getString(R.string.settings_animations) to R.drawable.ic_ln_animation,
+            getString(R.string.settings_wifi_only_downloads) to R.drawable.ic_ln_wifi,
+            getString(R.string.settings_crash_logs) to R.drawable.ic_ln_bug,
+            getString(R.string.settings_diagnostics) to R.drawable.ic_ln_pulse,
+            getString(R.string.menu_clear_data) to R.drawable.ic_ln_trash,
+            getString(R.string.about_row_title) to R.drawable.ic_ln_info,
+            getString(R.string.settings_movie_categories) to R.drawable.ic_ln_grid,
+            getString(R.string.settings_audio_lang) to R.drawable.ic_ln_dub,
+            getString(R.string.settings_default_quality_wifi) to R.drawable.ic_ln_quality,
+            getString(R.string.settings_default_quality_data) to R.drawable.ic_ln_quality,
+            getString(R.string.settings_smart_streaming) to R.drawable.ic_ln_speed,
+            getString(R.string.settings_autoplay_next_video) to R.drawable.ic_ln_play,
+            getString(R.string.settings_audio_quality) to R.drawable.ic_ln_audio,
+            getString(R.string.settings_autoplay_next_song) to R.drawable.ic_ln_skip,
+            tabLabel(AppPrefs.TAB_MUSIC) to R.drawable.ic_ln_music,
+            tabLabel(AppPrefs.TAB_MOVIES) to R.drawable.ic_ln_film,
+            tabLabel(AppPrefs.TAB_SHORTS) to R.drawable.ic_ln_shorts,
+            tabLabel(AppPrefs.TAB_SUBS) to R.drawable.ic_ln_subs,
+            tabLabel(AppPrefs.TAB_DOWNLOADS) to R.drawable.ic_ln_download
         )
-        return map[label] ?: R.drawable.ic_settings
+        return map[label] ?: R.drawable.ic_ln_settings
     }
 
     /**
@@ -945,13 +981,10 @@ class SettingsPageActivity : AppCompatActivity() {
             setPadding(dp(14), dp(13), dp(14), dp(13))
             isClickable = true
             isFocusable = true
-            val shape = GradientDrawable().apply {
-                cornerRadius = dp(18).toFloat()
-                setColor(Themes.elevatedColor(ctx))
-            }
+            tag = ROW_TAG
             background = android.graphics.drawable.RippleDrawable(
-                android.content.res.ColorStateList.valueOf((accent and 0x00FFFFFF) or 0x22000000),
-                shape, null
+                android.content.res.ColorStateList.valueOf(0x22808080),
+                null, android.graphics.drawable.ColorDrawable(0xFFFFFFFF.toInt())
             )
             layoutParams = LinearLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
@@ -963,19 +996,16 @@ class SettingsPageActivity : AppCompatActivity() {
 
             addView(
                 android.widget.FrameLayout(ctx).apply {
-                    background = GradientDrawable().apply {
-                        cornerRadius = dp(12).toFloat()
-                        setColor((accent and 0x00FFFFFF) or 0x24000000)
-                    }
+                    setBackgroundResource(R.drawable.bg_icon_box)
                     addView(
                         android.widget.ImageView(ctx).apply {
                             setImageResource(iconFor(mainLabel))
-                            setColorFilter(accent)
+                            setColorFilter(getColor(R.color.on_surface))
                         },
-                        android.widget.FrameLayout.LayoutParams(dp(22), dp(22), Gravity.CENTER)
+                        android.widget.FrameLayout.LayoutParams(dp(20), dp(20), Gravity.CENTER)
                     )
                 },
-                LinearLayout.LayoutParams(dp(40), dp(40)).also { it.marginEnd = dp(14) }
+                LinearLayout.LayoutParams(dp(36), dp(36)).also { it.marginEnd = dp(16) }
             )
 
             addView(
@@ -985,7 +1015,7 @@ class SettingsPageActivity : AppCompatActivity() {
                         text = mainLabel
                         textSize = 15f
                         setTextColor(getColor(R.color.on_surface))
-                        setTypeface(null, Typeface.BOLD)
+                        typeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
                     })
                     if (!isToggle && valueLabel.isNotBlank()) {
                         addView(TextView(ctx).apply {
@@ -1020,10 +1050,11 @@ class SettingsPageActivity : AppCompatActivity() {
             } else {
                 addView(
                     android.widget.ImageView(ctx).apply {
-                        setImageResource(R.drawable.ic_chevron_right)
+                        setImageResource(R.drawable.ic_ln_chevron)
                         setColorFilter(getColor(R.color.on_surface_variant))
+                        alpha = 0.6f
                     },
-                    LinearLayout.LayoutParams(dp(22), dp(22))
+                    LinearLayout.LayoutParams(dp(16), dp(16))
                 )
             }
         }
@@ -1038,6 +1069,7 @@ class SettingsPageActivity : AppCompatActivity() {
         const val TYPE_VIDEO = 1
         const val TYPE_MUSIC = 2
         private const val EXTRA_TYPE = "extra_type"
+        private const val ROW_TAG = "settings_row"
 
         fun start(context: Context, type: Int) {
             val intent = Intent(context, SettingsPageActivity::class.java).apply {

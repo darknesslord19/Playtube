@@ -34,7 +34,38 @@ object Themes {
         else -> AppCompatDelegate.MODE_NIGHT_FOLLOW_SYSTEM
     }
 
-    private fun accentOverlayOf(accent: String): Int = when (accent) {
+    /** Legacy accent names (older versions) mapped to colors. */
+    private val LEGACY = mapOf(
+        "red" to "#E02424", "blue" to "#42A5F5", "purple" to "#AB47BC", "green" to "#1DB954",
+        "orange" to "#FFA726", "pink" to "#EC407A", "teal" to "#26C6DA"
+    )
+
+    /** The current accent as a color int — exact, including custom colors. */
+    fun accentInt(accent: String = AppPrefs.accent): Int =
+        parseHex(LEGACY[accent] ?: accent) ?: 0xFFE02424.toInt()
+
+    fun parseHex(hex: String): Int? = runCatching {
+        if (!hex.matches(Regex("#[0-9A-Fa-f]{6}"))) null
+        else (0xFF000000 or hex.substring(1).toLong(16)).toInt()
+    }.getOrNull()
+
+    fun hexOf(color: Int): String = String.format("#%06X", color and 0xFFFFFF)
+
+    /** Nearest generated overlay for any color (XML views use the overlay; code uses [accentInt]). */
+    private fun nearestOverlay(color: Int): Int {
+        val r = (color shr 16) and 255; val g = (color shr 8) and 255; val b = color and 255
+        var best = 0; var bestD = Long.MAX_VALUE
+        AccentPalette.COLORS.forEachIndexed { i, c ->
+            val dr = r - ((c shr 16) and 255); val dg = g - ((c shr 8) and 255); val db = b - (c and 255)
+            val rm = (r + ((c shr 16) and 255)) / 2
+            val d = ((512 + rm) * dr * dr shr 8) + 4L * dg * dg + ((767 - rm) * db * db shr 8)
+            if (d < bestD) { bestD = d; best = i }
+        }
+        return AccentPalette.STYLES[best]
+    }
+
+    private fun accentOverlayOf(accent: String): Int =
+        if (accent.startsWith("#")) nearestOverlay(accentInt(accent)) else when (accent) {
         "blue" -> R.style.ThemeOverlay_PlayTube_Accent_Blue
         "purple" -> R.style.ThemeOverlay_PlayTube_Accent_Purple
         "green" -> R.style.ThemeOverlay_PlayTube_Accent_Green
@@ -94,7 +125,8 @@ object Themes {
         return tv.data
     }
 
-    fun accentColor(context: Context): Int = color(context, R.attr.accent)
+    fun accentColor(context: Context): Int =
+        if (AppPrefs.accent.startsWith("#")) accentInt() else color(context, R.attr.accent)
     fun elevatedColor(context: Context): Int = color(context, R.attr.elevatedBg)
 
     /** Text colors follow the day/night palette directly. */

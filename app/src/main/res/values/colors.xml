@@ -51,4 +51,11 @@
     <color name="tile_green">#2EA66B</color>
     <color name="tile_orange">#F08A24</color>
     <color name="tile_teal">#12A3A3</color>
+    <color name="glass_stroke">#14000000</color>
+    <color name="gloss_top">#00FFFFFF</color>
+    <color name="icon_box_top">#F7F7F9</color>
+    <color name="icon_box_bottom">#ECECF0</color>
+    <color name="nav_selected_bg">#12000000</color>
+    <color name="nav_glass">#EBFFFFFF</color>
+    <color name="nav_gloss">#99FFFFFF</color>
 </resources>

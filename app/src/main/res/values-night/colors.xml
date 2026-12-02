@@ -36,4 +36,11 @@
 
     <color name="subscribe_on">#242429</color>
     <color name="splash_bg">#0F0F0F</color>
+    <color name="glass_stroke">#14FFFFFF</color>
+    <color name="gloss_top">#0DFFFFFF</color>
+    <color name="icon_box_top">#2C2C33</color>
+    <color name="icon_box_bottom">#1D1D22</color>
+    <color name="nav_selected_bg">#1FFFFFFF</color>
+    <color name="nav_glass">#E62A2A31</color>
+    <color name="nav_gloss">#24FFFFFF</color>
 </resources>

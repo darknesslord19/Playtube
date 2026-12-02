@@ -86,6 +86,10 @@
             android:configChanges="orientation|screenSize|keyboardHidden|screenLayout|smallestScreenSize|uiMode" />
 
         <activity
+            android:name=".ui.menu.ThemeActivity"
+            android:exported="false" />
+
+        <activity
             android:name=".ui.shorts.ShortsActivity"
             android:exported="false"
             android:screenOrientation="portrait" />

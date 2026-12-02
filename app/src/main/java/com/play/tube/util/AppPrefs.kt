@@ -83,8 +83,13 @@ object AppPrefs {
         }
 
     /** Accent color key: red / blue / purple / green / orange / pink / teal. */
+    /** Colors the user made in Theme > "Kendi renklerim" ("#RRGGBB"). */
+    var customAccents: List<String>
+        get() = (sp.getString("custom_accents", "") ?: "").split(",").filter { it.startsWith("#") }
+        set(value) { sp.edit().putString("custom_accents", value.distinct().joinToString(",")).apply() }
+
     var accent: String
-        get() = sp.getString(KEY_ACCENT, "red") ?: "red"
+        get() = sp.getString(KEY_ACCENT, "#E02424") ?: "#E02424"
         set(value) {
             sp.edit().putString(KEY_ACCENT, value).apply()
         }

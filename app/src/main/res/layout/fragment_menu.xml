@@ -16,6 +16,66 @@
         android:paddingTop="10dp"
         android:paddingEnd="16dp"
         android:paddingBottom="16dp">
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="4dp"
+            android:layout_marginTop="14dp"
+            android:fontFamily="sans-serif-black"
+            android:letterSpacing="-0.02"
+            android:text="@string/tab_menu"
+            android:textColor="@color/on_surface"
+            android:textSize="30sp" />
+
+        <LinearLayout
+            android:id="@+id/menuHeaderCard"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            android:background="@drawable/bg_glass_card"
+            android:gravity="center_vertical"
+            android:orientation="horizontal"
+            android:padding="16dp">
+
+            <FrameLayout
+                android:layout_width="52dp"
+                android:layout_height="52dp"
+                android:background="@drawable/bg_icon_box">
+
+                <ImageView
+                    android:layout_width="26dp"
+                    android:layout_height="26dp"
+                    android:layout_gravity="center"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_ln_logo"
+                    app:tint="@color/on_surface" />
+            </FrameLayout>
+
+            <LinearLayout
+                android:layout_width="0dp"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="14dp"
+                android:layout_weight="1"
+                android:orientation="vertical">
+
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/app_name"
+                    android:textColor="@color/on_surface"
+                    android:textSize="17sp"
+                    android:textStyle="bold" />
+
+                <TextView
+                    android:id="@+id/headerVersion"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:textColor="@color/on_surface_variant"
+                    android:textSize="12.5sp" />
+            </LinearLayout>
+        </LinearLayout>
+
 
         <TextView
             android:layout_width="wrap_content"
@@ -23,19 +83,16 @@
             android:layout_marginStart="8dp"
             android:layout_marginTop="22dp"
             android:layout_marginBottom="8dp"
-            android:letterSpacing="0.1"
+            android:letterSpacing="0.12"
             android:text="@string/menu_section_you"
             android:textAllCaps="true"
-            android:textColor="?attr/accent"
+            android:textColor="@color/on_surface_variant"
             android:textSize="12sp"
             android:textStyle="bold" />
 
-        <com.google.android.material.card.MaterialCardView
+        <FrameLayout android:background="@drawable/bg_glass_card" android:clipToOutline="true"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            app:cardBackgroundColor="?attr/cardBg"
-            app:cardCornerRadius="22dp"
-            app:cardElevation="0dp">
+            android:layout_height="wrap_content">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -57,17 +114,17 @@
                 android:paddingBottom="13dp">
 
                 <FrameLayout
-                    android:layout_width="40dp"
-                    android:layout_height="40dp"
-                    android:background="@drawable/bg_tile_accent">
+                    android:layout_width="38dp"
+                    android:layout_height="38dp"
+                    android:background="@drawable/bg_icon_box">
 
                     <ImageView
-                        android:layout_width="22dp"
-                        android:layout_height="22dp"
+                        android:layout_width="21dp"
+                        android:layout_height="21dp"
                         android:layout_gravity="center"
                         android:importantForAccessibility="no"
-                        android:src="@drawable/ic_history"
-                        app:tint="?attr/accent" />
+                        android:src="@drawable/ic_ln_history"
+                        app:tint="@color/on_surface" />
                 </FrameLayout>
 
                 <LinearLayout
@@ -94,14 +151,14 @@
                 </LinearLayout>
 
                 <ImageView
-                    android:layout_width="22dp"
-                    android:layout_height="22dp"
+                    android:layout_width="16dp"
+                    android:layout_height="16dp"
                     android:importantForAccessibility="no"
-                    android:src="@drawable/ic_chevron_right"
+                    android:src="@drawable/ic_ln_chevron"
                     app:tint="@color/on_surface_variant" />
             </LinearLayout>
             </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
+        </FrameLayout>
 
         <TextView
             android:layout_width="wrap_content"
@@ -109,19 +166,16 @@
             android:layout_marginStart="8dp"
             android:layout_marginTop="22dp"
             android:layout_marginBottom="8dp"
-            android:letterSpacing="0.1"
+            android:letterSpacing="0.12"
             android:text="@string/menu_section_preferences"
             android:textAllCaps="true"
-            android:textColor="?attr/accent"
+            android:textColor="@color/on_surface_variant"
             android:textSize="12sp"
             android:textStyle="bold" />
 
-        <com.google.android.material.card.MaterialCardView
+        <FrameLayout android:background="@drawable/bg_glass_card" android:clipToOutline="true"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            app:cardBackgroundColor="?attr/cardBg"
-            app:cardCornerRadius="22dp"
-            app:cardElevation="0dp">
+            android:layout_height="wrap_content">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -143,17 +197,17 @@
                 android:paddingBottom="13dp">
 
                 <FrameLayout
-                    android:layout_width="40dp"
-                    android:layout_height="40dp"
-                    android:background="@drawable/bg_tile_accent">
+                    android:layout_width="38dp"
+                    android:layout_height="38dp"
+                    android:background="@drawable/bg_icon_box">
 
                     <ImageView
-                        android:layout_width="22dp"
-                        android:layout_height="22dp"
+                        android:layout_width="21dp"
+                        android:layout_height="21dp"
                         android:layout_gravity="center"
                         android:importantForAccessibility="no"
-                        android:src="@drawable/ic_settings"
-                        app:tint="?attr/accent" />
+                        android:src="@drawable/ic_ln_settings"
+                        app:tint="@color/on_surface" />
                 </FrameLayout>
 
                 <LinearLayout
@@ -180,10 +234,10 @@
                 </LinearLayout>
 
                 <ImageView
-                    android:layout_width="22dp"
-                    android:layout_height="22dp"
+                    android:layout_width="16dp"
+                    android:layout_height="16dp"
                     android:importantForAccessibility="no"
-                    android:src="@drawable/ic_chevron_right"
+                    android:src="@drawable/ic_ln_chevron"
                     app:tint="@color/on_surface_variant" />
             </LinearLayout>
             <View
@@ -206,17 +260,17 @@
                 android:paddingBottom="13dp">
 
                 <FrameLayout
-                    android:layout_width="40dp"
-                    android:layout_height="40dp"
-                    android:background="@drawable/bg_tile_blue">
+                    android:layout_width="38dp"
+                    android:layout_height="38dp"
+                    android:background="@drawable/bg_icon_box">
 
                     <ImageView
-                        android:layout_width="22dp"
-                        android:layout_height="22dp"
+                        android:layout_width="21dp"
+                        android:layout_height="21dp"
                         android:layout_gravity="center"
                         android:importantForAccessibility="no"
-                        android:src="@drawable/ic_video_cam"
-                        app:tint="@color/tile_blue" />
+                        android:src="@drawable/ic_ln_video"
+                        app:tint="@color/on_surface" />
                 </FrameLayout>
 
                 <LinearLayout
@@ -243,10 +297,10 @@
                 </LinearLayout>
 
                 <ImageView
-                    android:layout_width="22dp"
-                    android:layout_height="22dp"
+                    android:layout_width="16dp"
+                    android:layout_height="16dp"
                     android:importantForAccessibility="no"
-                    android:src="@drawable/ic_chevron_right"
+                    android:src="@drawable/ic_ln_chevron"
                     app:tint="@color/on_surface_variant" />
             </LinearLayout>
             <View
@@ -269,17 +323,17 @@
                 android:paddingBottom="13dp">
 
                 <FrameLayout
-                    android:layout_width="40dp"
-                    android:layout_height="40dp"
-                    android:background="@drawable/bg_tile_purple">
+                    android:layout_width="38dp"
+                    android:layout_height="38dp"
+                    android:background="@drawable/bg_icon_box">
 
                     <ImageView
-                        android:layout_width="22dp"
-                        android:layout_height="22dp"
+                        android:layout_width="21dp"
+                        android:layout_height="21dp"
                         android:layout_gravity="center"
                         android:importantForAccessibility="no"
-                        android:src="@drawable/ic_headset"
-                        app:tint="@color/tile_purple" />
+                        android:src="@drawable/ic_ln_headphones"
+                        app:tint="@color/on_surface" />
                 </FrameLayout>
 
                 <LinearLayout
@@ -306,14 +360,14 @@
                 </LinearLayout>
 
                 <ImageView
-                    android:layout_width="22dp"
-                    android:layout_height="22dp"
+                    android:layout_width="16dp"
+                    android:layout_height="16dp"
                     android:importantForAccessibility="no"
-                    android:src="@drawable/ic_chevron_right"
+                    android:src="@drawable/ic_ln_chevron"
                     app:tint="@color/on_surface_variant" />
             </LinearLayout>
             </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
+        </FrameLayout>
 
         <TextView
             android:layout_width="wrap_content"
@@ -321,19 +375,16 @@
             android:layout_marginStart="8dp"
             android:layout_marginTop="22dp"
             android:layout_marginBottom="8dp"
-            android:letterSpacing="0.1"
+            android:letterSpacing="0.12"
             android:text="@string/menu_section_data"
             android:textAllCaps="true"
-            android:textColor="?attr/accent"
+            android:textColor="@color/on_surface_variant"
             android:textSize="12sp"
             android:textStyle="bold" />
 
-        <com.google.android.material.card.MaterialCardView
+        <FrameLayout android:background="@drawable/bg_glass_card" android:clipToOutline="true"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            app:cardBackgroundColor="?attr/cardBg"
-            app:cardCornerRadius="22dp"
-            app:cardElevation="0dp">
+            android:layout_height="wrap_content">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -355,17 +406,17 @@
                 android:paddingBottom="13dp">
 
                 <FrameLayout
-                    android:layout_width="40dp"
-                    android:layout_height="40dp"
-                    android:background="@drawable/bg_tile_green">
+                    android:layout_width="38dp"
+                    android:layout_height="38dp"
+                    android:background="@drawable/bg_icon_box">
 
                     <ImageView
-                        android:layout_width="22dp"
-                        android:layout_height="22dp"
+                        android:layout_width="21dp"
+                        android:layout_height="21dp"
                         android:layout_gravity="center"
                         android:importantForAccessibility="no"
-                        android:src="@drawable/ic_upload"
-                        app:tint="@color/tile_green" />
+                        android:src="@drawable/ic_ln_upload"
+                        app:tint="@color/on_surface" />
                 </FrameLayout>
 
                 <LinearLayout
@@ -392,10 +443,10 @@
                 </LinearLayout>
 
                 <ImageView
-                    android:layout_width="22dp"
-                    android:layout_height="22dp"
+                    android:layout_width="16dp"
+                    android:layout_height="16dp"
                     android:importantForAccessibility="no"
-                    android:src="@drawable/ic_chevron_right"
+                    android:src="@drawable/ic_ln_chevron"
                     app:tint="@color/on_surface_variant" />
             </LinearLayout>
             <View
@@ -418,17 +469,17 @@
                 android:paddingBottom="13dp">
 
                 <FrameLayout
-                    android:layout_width="40dp"
-                    android:layout_height="40dp"
-                    android:background="@drawable/bg_tile_orange">
+                    android:layout_width="38dp"
+                    android:layout_height="38dp"
+                    android:background="@drawable/bg_icon_box">
 
                     <ImageView
-                        android:layout_width="22dp"
-                        android:layout_height="22dp"
+                        android:layout_width="21dp"
+                        android:layout_height="21dp"
                         android:layout_gravity="center"
                         android:importantForAccessibility="no"
-                        android:src="@drawable/ic_update"
-                        app:tint="@color/tile_orange" />
+                        android:src="@drawable/ic_ln_refresh"
+                        app:tint="@color/on_surface" />
                 </FrameLayout>
 
                 <LinearLayout
@@ -455,14 +506,14 @@
                 </LinearLayout>
 
                 <ImageView
-                    android:layout_width="22dp"
-                    android:layout_height="22dp"
+                    android:layout_width="16dp"
+                    android:layout_height="16dp"
                     android:importantForAccessibility="no"
-                    android:src="@drawable/ic_chevron_right"
+                    android:src="@drawable/ic_ln_chevron"
                     app:tint="@color/on_surface_variant" />
             </LinearLayout>
             </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
+        </FrameLayout>
 
         <TextView
             android:layout_width="wrap_content"
@@ -470,19 +521,16 @@
             android:layout_marginStart="8dp"
             android:layout_marginTop="22dp"
             android:layout_marginBottom="8dp"
-            android:letterSpacing="0.1"
+            android:letterSpacing="0.12"
             android:text="@string/menu_section_community"
             android:textAllCaps="true"
-            android:textColor="?attr/accent"
+            android:textColor="@color/on_surface_variant"
             android:textSize="12sp"
             android:textStyle="bold" />
 
-        <com.google.android.material.card.MaterialCardView
+        <FrameLayout android:background="@drawable/bg_glass_card" android:clipToOutline="true"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            app:cardBackgroundColor="?attr/cardBg"
-            app:cardCornerRadius="22dp"
-            app:cardElevation="0dp">
+            android:layout_height="wrap_content">
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -504,17 +552,17 @@
                 android:paddingBottom="13dp">
 
                 <FrameLayout
-                    android:layout_width="40dp"
-                    android:layout_height="40dp"
-                    android:background="@drawable/bg_tile_blue">
+                    android:layout_width="38dp"
+                    android:layout_height="38dp"
+                    android:background="@drawable/bg_icon_box">
 
                     <ImageView
-                        android:layout_width="22dp"
-                        android:layout_height="22dp"
+                        android:layout_width="21dp"
+                        android:layout_height="21dp"
                         android:layout_gravity="center"
                         android:importantForAccessibility="no"
-                        android:src="@drawable/ic_telegram"
-                        app:tint="@color/tile_blue" />
+                        android:src="@drawable/ic_ln_send"
+                        app:tint="@color/on_surface" />
                 </FrameLayout>
 
                 <LinearLayout
@@ -541,10 +589,10 @@
                 </LinearLayout>
 
                 <ImageView
-                    android:layout_width="22dp"
-                    android:layout_height="22dp"
+                    android:layout_width="16dp"
+                    android:layout_height="16dp"
                     android:importantForAccessibility="no"
-                    android:src="@drawable/ic_chevron_right"
+                    android:src="@drawable/ic_ln_chevron"
                     app:tint="@color/on_surface_variant" />
             </LinearLayout>
             <View
@@ -567,17 +615,17 @@
                 android:paddingBottom="13dp">
 
                 <FrameLayout
-                    android:layout_width="40dp"
-                    android:layout_height="40dp"
-                    android:background="@drawable/bg_tile_green">
+                    android:layout_width="38dp"
+                    android:layout_height="38dp"
+                    android:background="@drawable/bg_icon_box">
 
                     <ImageView
-                        android:layout_width="22dp"
-                        android:layout_height="22dp"
+                        android:layout_width="21dp"
+                        android:layout_height="21dp"
                         android:layout_gravity="center"
                         android:importantForAccessibility="no"
-                        android:src="@drawable/ic_info"
-                        app:tint="@color/tile_green" />
+                        android:src="@drawable/ic_ln_chat"
+                        app:tint="@color/on_surface" />
                 </FrameLayout>
 
                 <LinearLayout
@@ -604,14 +652,14 @@
                 </LinearLayout>
 
                 <ImageView
-                    android:layout_width="22dp"
-                    android:layout_height="22dp"
+                    android:layout_width="16dp"
+                    android:layout_height="16dp"
                     android:importantForAccessibility="no"
-                    android:src="@drawable/ic_chevron_right"
+                    android:src="@drawable/ic_ln_chevron"
                     app:tint="@color/on_surface_variant" />
             </LinearLayout>
             </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
+        </FrameLayout>
 
         <TextView
             android:layout_width="wrap_content"
@@ -619,19 +667,16 @@
             android:layout_marginStart="8dp"
             android:layout_marginTop="22dp"
             android:layout_marginBottom="8dp"
-            android:letterSpacing="0.1"
+            android:letterSpacing="0.12"
             android:text="@string/menu_section_developer"
             android:textAllCaps="true"
-            android:textColor="?attr/accent"
+            android:textColor="@color/on_surface_variant"
             android:textSize="12sp"
             android:textStyle="bold" />
 
-        <com.google.android.material.card.MaterialCardView
+        <FrameLayout android:background="@drawable/bg_glass_card" android:clipToOutline="true"
             android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            app:cardBackgroundColor="?attr/cardBg"
-            app:cardCornerRadius="22dp"
-            app:cardElevation="0dp">
+            android:layout_height="wrap_content">
 
             <LinearLayout
                 android:id="@+id/rowDeveloper"
@@ -648,17 +693,17 @@
                 android:paddingBottom="14dp">
 
                 <FrameLayout
-                    android:layout_width="48dp"
-                    android:layout_height="48dp"
-                    android:background="@drawable/bg_tile_blue">
+                    android:layout_width="38dp"
+                    android:layout_height="38dp"
+                    android:background="@drawable/bg_icon_box">
 
                     <TextView
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
                         android:layout_gravity="center"
                         android:text="@string/developer_initial"
-                        android:textColor="@color/tile_blue"
-                        android:textSize="22sp"
+                        android:textColor="@color/on_surface"
+                        android:textSize="17sp"
                         android:textStyle="bold" />
                 </FrameLayout>
 
@@ -674,7 +719,7 @@
                         android:layout_height="wrap_content"
                         android:text="@string/developer_name"
                         android:textColor="@color/on_surface"
-                        android:textSize="16sp"
+                        android:textSize="15sp"
                         android:textStyle="bold" />
 
                     <TextView
@@ -687,13 +732,13 @@
                 </LinearLayout>
 
                 <ImageView
-                    android:layout_width="22dp"
-                    android:layout_height="22dp"
+                    android:layout_width="16dp"
+                    android:layout_height="16dp"
                     android:importantForAccessibility="no"
-                    android:src="@drawable/ic_chevron_right"
+                    android:src="@drawable/ic_ln_chevron"
                     app:tint="@color/on_surface_variant" />
             </LinearLayout>
-        </com.google.android.material.card.MaterialCardView>
+        </FrameLayout>
 
         <TextView
             android:id="@+id/version"

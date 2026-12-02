@@ -98,6 +98,8 @@ class MenuFragment : Fragment() {
         binding.rowCheckUpdate.setOnClickListener { checkForUpdate(manual = true) }
 
         binding.version.text = getString(R.string.version_fmt, BuildConfig.VERSION_NAME)
+        binding.headerVersion.text = getString(R.string.version_fmt, BuildConfig.VERSION_NAME) + " · Türkçe"
+        binding.menuHeaderCard.setOnClickListener { AboutActivity.start(requireContext()) }
     }
 
     // ----- generic sheet plumbing -----

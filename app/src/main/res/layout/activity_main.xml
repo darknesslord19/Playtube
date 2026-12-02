@@ -157,7 +157,7 @@
                 android:layout_width="24dp"
                 android:layout_height="24dp"
                 android:importantForAccessibility="no"
-                android:src="@drawable/ic_home"
+                android:src="@drawable/ic_ln_home"
                 app:tint="@color/nav_item_tint" />
 
             <TextView
@@ -189,7 +189,7 @@
                 android:layout_width="24dp"
                 android:layout_height="24dp"
                 android:importantForAccessibility="no"
-                android:src="@drawable/ic_music_note"
+                android:src="@drawable/ic_ln_music"
                 app:tint="@color/nav_item_tint" />
 
             <TextView
@@ -221,7 +221,7 @@
                 android:layout_width="24dp"
                 android:layout_height="24dp"
                 android:importantForAccessibility="no"
-                android:src="@drawable/ic_video_library"
+                android:src="@drawable/ic_ln_film"
                 app:tint="@color/nav_item_tint" />
 
             <TextView
@@ -253,7 +253,7 @@
                 android:layout_width="24dp"
                 android:layout_height="24dp"
                 android:importantForAccessibility="no"
-                android:src="@drawable/ic_shorts"
+                android:src="@drawable/ic_ln_shorts"
                 app:tint="@color/nav_item_tint" />
 
             <TextView
@@ -285,7 +285,7 @@
                 android:layout_width="24dp"
                 android:layout_height="24dp"
                 android:importantForAccessibility="no"
-                android:src="@drawable/ic_subscriptions"
+                android:src="@drawable/ic_ln_subs"
                 app:tint="@color/nav_item_tint" />
 
             <TextView
@@ -317,7 +317,7 @@
                 android:layout_width="24dp"
                 android:layout_height="24dp"
                 android:importantForAccessibility="no"
-                android:src="@drawable/ic_download"
+                android:src="@drawable/ic_ln_download"
                 app:tint="@color/nav_item_tint" />
 
             <TextView
@@ -349,7 +349,7 @@
                 android:layout_width="24dp"
                 android:layout_height="24dp"
                 android:importantForAccessibility="no"
-                android:src="@drawable/ic_menu"
+                android:src="@drawable/ic_ln_menu"
                 app:tint="@color/nav_item_tint" />
 
             <TextView

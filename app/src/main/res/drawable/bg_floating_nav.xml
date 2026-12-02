@@ -1,8 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
-<shape xmlns:android="http://schemas.android.com/apk/res/android">
-    <solid android:color="@color/navbar_bg" />
-    <corners android:radius="30dp" />
-    <!-- Dark outline so the floating bar reads as its own object. Light
-         theme uses a soft black border; dark keeps the subtle white one. -->
-    <stroke android:width="1dp" android:color="@color/nav_border" />
-</shape>
+<!-- Glossy glass navbar: translucent base, light from the top, hairline edge. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item><shape><solid android:color="@color/nav_glass"/><corners android:radius="30dp"/></shape></item>
+    <item android:bottom="34dp"><shape><gradient android:angle="270" android:startColor="@color/nav_gloss" android:endColor="#00FFFFFF"/><corners android:topLeftRadius="30dp" android:topRightRadius="30dp"/></shape></item>
+    <item><shape><solid android:color="#00000000"/><stroke android:width="1dp" android:color="@color/nav_border"/><corners android:radius="30dp"/></shape></item>
+</layer-list>
