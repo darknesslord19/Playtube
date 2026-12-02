@@ -23,7 +23,8 @@
             android:layout_height="44dp"
             android:background="?attr/selectableItemBackgroundBorderless"
             android:contentDescription="@string/app_name"
-            android:src="@drawable/ic_arrow_back"
+            android:src="@drawable/ic_ln_back"
+            android:padding="11dp"
             app:tint="@color/on_surface" />
 
         <TextView
@@ -32,8 +33,9 @@
             android:layout_marginStart="4dp"
             android:text="@string/tab_library"
             android:textColor="@color/on_surface"
-            android:textSize="20sp"
-            android:textStyle="bold" />
+            android:fontFamily="sans-serif-black"
+            android:letterSpacing="-0.02"
+            android:textSize="28sp" />
     </LinearLayout>
 
     <FrameLayout

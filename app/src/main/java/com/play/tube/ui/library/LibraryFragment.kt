@@ -131,9 +131,18 @@ class LibraryFragment : Fragment() {
             binding.downloadTools.isVisible = true
             bindFolderChips()
         } else {
-            // Library page (opened from Menu): downloads live in their own tab now.
-            binding.tabs.removeTabAt(TAB_DOWNLOADS)
+            // Library page (opened from Menu): six fixed icon tiles replace the tab strip.
+            tabIds = listOf(TAB_HISTORY, TAB_FAVORITES, TAB_SUBSCRIPTIONS, TAB_DOWNLOADS, TAB_PLAYLISTS, TAB_WATCH_LATER)
             binding.title.isVisible = false
+            binding.tabs.isVisible = false
+            binding.libTiles.isVisible = true
+            binding.libHeader.isVisible = true
+            buildTiles()
+            binding.libToggle.setOnClickListener {
+                compact = !compact
+                refresh()
+            }
+            binding.libAction.setOnClickListener { confirmClearHistory() }
         }
 
         binding.tabs.addOnTabSelectedListener(object : TabLayout.OnTabSelectedListener {
@@ -161,9 +170,10 @@ class LibraryFragment : Fragment() {
                         if (!switched && kotlin.math.abs(dx) > threshold && kotlin.math.abs(dx) > kotlin.math.abs(dy) * 1.4f) {
                             switched = true
                             val direction = if (rv.layoutDirection == View.LAYOUT_DIRECTION_RTL) -1 else 1
-                            val current = tabIds.indexOf(this@LibraryFragment.tab).coerceAtLeast(0)
-                            val next = (current + (if (dx < 0) direction else -direction)).coerceIn(0, tabIds.lastIndex)
-                            binding.tabs.getTabAt(next)?.select()
+                            val order = if (downloadsOnly) tabIds else TILE_ORDER
+                            val current = order.indexOf(this@LibraryFragment.tab).coerceAtLeast(0)
+                            val next = (current + (if (dx < 0) direction else -direction)).coerceIn(0, order.lastIndex)
+                            binding.tabs.getTabAt(tabIds.indexOf(order[next]))?.select()
                             return true
                         }
                     }
@@ -199,9 +209,154 @@ class LibraryFragment : Fragment() {
         }
     }
 
+    private var compact = true
+
+    private fun tileLabel(id: Int): Pair<Int, String> = when (id) {
+        TAB_FAVORITES -> R.drawable.ic_ln_heart to "Favoriler"
+        TAB_HISTORY -> R.drawable.ic_ln_history to "Geçmiş"
+        TAB_SUBSCRIPTIONS -> R.drawable.ic_ln_subs to "Abonelik"
+        TAB_PLAYLISTS -> R.drawable.ic_ln_list to "Listeler"
+        TAB_WATCH_LATER -> R.drawable.ic_ln_clock to "Sonra"
+        else -> R.drawable.ic_ln_download to "İndirilen"
+    }
+
+    private fun fullTitle(id: Int): String = when (id) {
+        TAB_FAVORITES -> getString(R.string.tab_favorites)
+        TAB_HISTORY -> getString(R.string.tab_history)
+        TAB_SUBSCRIPTIONS -> getString(R.string.tab_subscriptions)
+        TAB_PLAYLISTS -> getString(R.string.tab_playlists)
+        TAB_WATCH_LATER -> getString(R.string.tab_watch_later)
+        else -> getString(R.string.tab_downloads)
+    }
+
+    /** Six equal tiles in one row: monochrome glass, the selected one lit with the accent. */
+    private fun buildTiles() {
+        val ctx = requireContext()
+        val d = resources.displayMetrics.density
+        val accent = com.play.tube.util.Themes.accentColor(ctx)
+        val row = binding.libTiles
+        row.removeAllViews()
+        TILE_ORDER.forEach { id ->
+            val (icon, label) = tileLabel(id)
+            val on = id == tab
+            val tile = android.widget.LinearLayout(ctx).apply {
+                orientation = android.widget.LinearLayout.VERTICAL
+                gravity = android.view.Gravity.CENTER_HORIZONTAL
+                setPadding(0, (9 * d).toInt(), 0, (8 * d).toInt())
+                if (on) {
+                    background = android.graphics.drawable.GradientDrawable().apply {
+                        cornerRadius = 16 * d
+                        setColor(androidx.core.graphics.ColorUtils.blendARGB(com.play.tube.util.Themes.color(ctx, R.attr.cardBg), accent, 0.16f))
+                        setStroke((1 * d).toInt(), (accent and 0x00FFFFFF) or 0x8C000000.toInt())
+                    }
+                } else setBackgroundResource(R.drawable.bg_lib_tile)
+                addView(android.widget.FrameLayout(ctx).apply {
+                    if (on) {
+                        background = android.graphics.drawable.GradientDrawable().apply { cornerRadius = 11 * d; setColor(accent) }
+                        elevation = 4 * d
+                    } else setBackgroundResource(R.drawable.bg_icon_box)
+                    addView(android.widget.ImageView(ctx).apply {
+                        setImageResource(icon)
+                        setColorFilter(if (on) com.play.tube.ui.menu.ThemeActivity.onAccent(accent) else ctx.getColor(R.color.on_surface))
+                    }, android.widget.FrameLayout.LayoutParams((17 * d).toInt(), (17 * d).toInt(), android.view.Gravity.CENTER))
+                }, android.widget.LinearLayout.LayoutParams((32 * d).toInt(), (32 * d).toInt()))
+                addView(android.widget.TextView(ctx).apply {
+                    text = label
+                    textSize = 10f
+                    maxLines = 1
+                    ellipsize = android.text.TextUtils.TruncateAt.END
+                    gravity = android.view.Gravity.CENTER
+                    setTypeface(null, if (on) android.graphics.Typeface.BOLD else android.graphics.Typeface.NORMAL)
+                    setTextColor(ctx.getColor(if (on) R.color.on_surface else R.color.on_surface_variant))
+                    setPadding((2 * d).toInt(), (6 * d).toInt(), (2 * d).toInt(), 0)
+                }, android.widget.LinearLayout.LayoutParams(android.view.ViewGroup.LayoutParams.MATCH_PARENT, android.view.ViewGroup.LayoutParams.WRAP_CONTENT))
+                setOnClickListener {
+                    com.play.tube.util.Haptics.soft(it)
+                    binding.tabs.getTabAt(tabIds.indexOf(id))?.select()
+                }
+            }
+            row.addView(tile, android.widget.LinearLayout.LayoutParams(0, android.view.ViewGroup.LayoutParams.WRAP_CONTENT, 1f).also {
+                it.marginStart = (3 * d).toInt(); it.marginEnd = (3 * d).toInt()
+            })
+        }
+    }
+
+    private fun bindHeader(count: Int) {
+        if (downloadsOnly || _binding == null) return
+        buildTiles()
+        binding.libTitle.text = fullTitle(tab)
+        binding.libSub.text = when (tab) {
+            TAB_SUBSCRIPTIONS -> "$count kanal"
+            TAB_PLAYLISTS -> "$count liste"
+            TAB_DOWNLOADS -> "$count dosya"
+            else -> "$count video"
+        }
+        val videos = tab == TAB_HISTORY || tab == TAB_FAVORITES || tab == TAB_WATCH_LATER
+        binding.libToggle.isVisible = videos
+        binding.libToggle.setImageResource(if (compact) R.drawable.ic_ln_cards else R.drawable.ic_ln_rows)
+        binding.libAction.isVisible = tab == TAB_HISTORY && count > 0
+    }
+
+    private fun confirmClearHistory() {
+        com.play.tube.ui.common.PremiumDialog(requireContext())
+            .setTitle(R.string.clear_history)
+            .setMessage(R.string.clear_history_confirm)
+            .setPositiveButton("Temizle") { _, _ ->
+                LocalStore.clearHistory(requireContext()); refresh()
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
+    private val compactAdapter by lazy { CompactAdapter() }
+
+    /** Small-thumbnail rows for history / favorites / watch later. */
+    private inner class CompactAdapter : RecyclerView.Adapter<CompactAdapter.VH>() {
+        var items: List<com.play.tube.ui.common.VideoUiModel> = emptyList()
+            set(v) { field = v; notifyDataSetChanged() }
+        inner class VH(v: View) : RecyclerView.ViewHolder(v) {
+            val thumb: android.widget.ImageView = v.findViewById(R.id.cThumb)
+            val dur: android.widget.TextView = v.findViewById(R.id.cDuration)
+            val title: android.widget.TextView = v.findViewById(R.id.cTitle)
+            val sub: android.widget.TextView = v.findViewById(R.id.cSub)
+            val more: View = v.findViewById(R.id.cMore)
+        }
+        override fun onCreateViewHolder(p: ViewGroup, t: Int) =
+            VH(LayoutInflater.from(p.context).inflate(R.layout.item_video_compact, p, false))
+        override fun getItemCount() = items.size
+        override fun onBindViewHolder(h: VH, pos: Int) {
+            val m = items[pos]
+            h.title.text = m.title
+            h.sub.text = m.uploader
+            h.dur.text = m.durationLabel
+            h.dur.isVisible = m.durationSec > 0
+            com.play.tube.util.Thumbs.load(h.thumb, m.thumbnailUrl)
+            h.itemView.setOnClickListener { PlayerActivity.start(requireContext(), m) }
+            val remove = {
+                if (tab == TAB_HISTORY) LocalStore.removeFromHistory(requireContext(), m.url)
+                else if (tab == TAB_WATCH_LATER) LocalStore.toggleWatchLater(requireContext(), m.toEntry())
+                else LocalStore.toggleFavorite(requireContext(), m.toEntry())
+                refresh()
+            }
+            h.more.setOnClickListener {
+                com.play.tube.ui.common.VideoMenu.show(it, m, onPlay = { PlayerActivity.start(requireContext(), m) },
+                    onRemoveFromList = { remove() })
+            }
+            h.itemView.setOnLongClickListener { h.more.performClick(); true }
+        }
+    }
+
     private fun refresh() {
         if (_binding == null) return
         val context = context ?: return
+        if (!downloadsOnly) bindHeader(when (tab) {
+            TAB_HISTORY -> LocalStore.history(context).size
+            TAB_FAVORITES -> LocalStore.videoFavorites(context).size
+            TAB_SUBSCRIPTIONS -> LocalStore.subscriptions(context).size
+            TAB_PLAYLISTS -> LocalStore.playlists(context).size
+            TAB_WATCH_LATER -> LocalStore.watchLater(context).size
+            else -> LocalStore.downloads(context).size
+        })
         when (tab) {
             TAB_HISTORY -> bindVideos(LocalStore.history(context), R.string.empty_history)
             TAB_FAVORITES -> bindVideos(LocalStore.videoFavorites(context), R.string.empty_favorites)
@@ -213,8 +368,13 @@ class LibraryFragment : Fragment() {
     }
 
     private fun bindVideos(entries: List<com.play.tube.data.VideoEntry>, emptyText: Int) {
-        binding.list.adapter = videoAdapter
-        videoAdapter.submitList(entries.map { it.toUiModel() })
+        if (!downloadsOnly && compact) {
+            if (binding.list.adapter !== compactAdapter) binding.list.adapter = compactAdapter
+            compactAdapter.items = entries.map { it.toUiModel() }
+        } else {
+            binding.list.adapter = videoAdapter
+            videoAdapter.submitList(entries.map { it.toUiModel() })
+        }
         com.play.tube.util.EmptyState.set(binding.emptyView, emptyText, com.play.tube.util.EmptyState.iconFor(emptyText))
         binding.emptyView.isVisible = entries.isEmpty()
     }
@@ -584,5 +744,6 @@ class LibraryFragment : Fragment() {
         private const val TAB_DOWNLOADS = 3
         private const val TAB_PLAYLISTS = 4
         private const val TAB_WATCH_LATER = 5
+        private val TILE_ORDER = listOf(TAB_FAVORITES, TAB_HISTORY, TAB_SUBSCRIPTIONS, TAB_PLAYLISTS, TAB_WATCH_LATER, TAB_DOWNLOADS)
     }
 }

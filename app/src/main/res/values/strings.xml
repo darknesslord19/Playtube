@@ -39,7 +39,7 @@
     <!-- Main tabs -->
     <string name="tab_home">Ana Sayfa</string>
     <string name="tab_music">Müzik</string>
-    <string name="tab_library">Geçmiş</string>
+    <string name="tab_library">Kütüphane</string>
     <string name="menu_library_hint">İzlenenler, favoriler, oynatma listeleri</string>
     <string name="tab_menu">Menü</string>
     <string name="press_back_again">Çıkmak için tekrar geri basın</string>
