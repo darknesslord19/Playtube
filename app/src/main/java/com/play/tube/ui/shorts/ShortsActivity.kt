@@ -33,6 +33,7 @@ import com.play.tube.R
 import com.play.tube.data.YtRepository
 import com.play.tube.playback.PlaybackCenter
 import com.play.tube.playback.StreamCatalog
+import com.play.tube.playback.effectiveHeight
 import com.play.tube.ui.common.VideoUiModel
 import com.play.tube.ui.common.toUiModel
 import com.play.tube.util.Formatters
@@ -157,12 +158,9 @@ class ShortsActivity : AppCompatActivity() {
         fun src(u: String): MediaSource =
             factory.createMediaSource(MediaItem.fromUri(Uri.parse(u)))
         // Shorts are small: the muxed stream (video + audio in one file) is the most reliable.
-        val muxed = c.muxed.lastOrNull { it.effectiveHeight() >= 360 }?.takeIf { true }
-            ?: c.muxed.firstOrNull()
-        if (muxed != null) {
-            val chosen = c.muxed.filter { it.effectiveHeight() <= 720 }.maxByOrNull { it.effectiveHeight() } ?: muxed
-            return src(chosen.content)
-        }
+        val muxed = c.muxed.filter { it.effectiveHeight() <= 720 }.maxByOrNull { it.effectiveHeight() }
+            ?: c.muxed.lastOrNull()
+        if (muxed != null) return src(muxed.content)
         val video = c.videoOnly.filter { it.effectiveHeight() <= 720 }.maxByOrNull { it.effectiveHeight() }
             ?: c.videoOnly.lastOrNull() ?: return null
         val audio = c.defaultAudioTrack()?.best ?: c.audioTracks.firstOrNull()?.best
