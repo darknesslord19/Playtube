@@ -52,8 +52,7 @@ import org.schabi.newpipe.extractor.Page
 /** Hand-over of the list the Shorts tab was showing. */
 object ShortsFeed {
     var items: List<VideoUiModel> = emptyList()
-    var query: String = "#shorts"
-    var nextPage: Page? = null
+    var source: ShortsSource? = null
 }
 
 /** Full-screen vertical Shorts feed: swipe up/down for the next video, tap to pause. */
@@ -66,7 +65,7 @@ class ShortsActivity : AppCompatActivity() {
     private var current = -1
     private var loadJob: Job? = null
     private var moreJob: Job? = null
-    private var nextPage: Page? = null
+    private var source: ShortsSource? = null
     private val channelUrls = HashMap<String, String>()
     private val ticker = Handler(Looper.getMainLooper())
     private val tick = object : Runnable {
@@ -87,7 +86,7 @@ class ShortsActivity : AppCompatActivity() {
             systemBarsBehavior = androidx.core.view.WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
         }
         items.addAll(ShortsFeed.items)
-        nextPage = ShortsFeed.nextPage
+        source = ShortsFeed.source ?: ShortsSource.forTopic(null)
 
         player = ExoPlayer.Builder(this).build().apply {
             repeatMode = Player.REPEAT_MODE_ONE
@@ -151,7 +150,7 @@ class ShortsActivity : AppCompatActivity() {
 
         val start = intent.getIntExtra(EXTRA_START, 0).coerceIn(0, (items.size - 1).coerceAtLeast(0))
         lm.scrollToPositionWithOffset(start, 0)
-        list.post { playAt(start) }
+        list.post { playAt(start); if (start >= items.size - 3) loadMore() }
     }
 
     private fun currentHolder(): ShortsAdapter.VH? =
@@ -250,25 +249,15 @@ class ShortsActivity : AppCompatActivity() {
     }
 
     private fun loadMore() {
-        val page = nextPage ?: return
-        if (moreJob?.isActive == true) return
+        val src = source ?: return
+        if (moreJob?.isActive == true || src.exhausted) return
         moreJob = lifecycleScope.launch {
-            try {
-                val r = YtRepository.searchVideos(ShortsFeed.query, page)
-                nextPage = r.nextPage
-                val known = items.map { it.url }.toHashSet()
-                val add = r.items
-                    .filter { it.isShortFormContent || it.duration <= 180L }
-                    .map { it.toUiModel() }
-                    .filter { known.add(it.url) }
-                if (add.isNotEmpty()) {
-                    val from = items.size
-                    items.addAll(add)
-                    adapter.notifyItemRangeInserted(from, add.size)
-                }
-            } catch (e: kotlinx.coroutines.CancellationException) {
-                throw e
-            } catch (_: Exception) {
+            val known = items.map { it.url }.toHashSet()
+            val add = src.next().map { it.toUiModel() }.filter { known.add(it.url) }
+            if (add.isNotEmpty()) {
+                val from = items.size
+                items.addAll(add)
+                adapter.notifyItemRangeInserted(from, add.size)
             }
         }
     }
@@ -356,10 +345,9 @@ class ShortsActivity : AppCompatActivity() {
         const val ACT_SHARE = 3
         const val ACT_CHANNEL = 4
 
-        fun start(ctx: Context, items: List<VideoUiModel>, index: Int, query: String, nextPage: Page?) {
+        fun start(ctx: Context, items: List<VideoUiModel>, index: Int, source: ShortsSource?) {
             ShortsFeed.items = items
-            ShortsFeed.query = query
-            ShortsFeed.nextPage = nextPage
+            ShortsFeed.source = source
             ctx.startActivity(Intent(ctx, ShortsActivity::class.java).putExtra(EXTRA_START, index))
         }
     }

@@ -57,6 +57,7 @@ class BrowseFragment : Fragment() {
     private var loadJob: Job? = null
     @Volatile private var generation = 0L
     private var nextPage: Page? = null
+    private var shortsSource: com.play.tube.ui.shorts.ShortsSource? = null
     private var loadingMore = false
     private val items = LinkedHashMap<String, VideoUiModel>()
 
@@ -83,7 +84,7 @@ class BrowseFragment : Fragment() {
                 val list = items.values.toList()
                 com.play.tube.ui.shorts.ShortsActivity.start(
                     requireContext(), list, list.indexOfFirst { it.url == model.url }.coerceAtLeast(0),
-                    buildQuery(), nextPage
+                    shortsSource
                 )
             } else PlayerActivity.start(requireContext(), model)
         })
@@ -227,8 +228,21 @@ class BrowseFragment : Fragment() {
         }
         showSkeleton(b.list, SkeletonAdapter.STYLE_VIDEO, count = 10)
         val query = buildQuery()
+        val src = if (mode == MODE_SHORTS) com.play.tube.ui.shorts.ShortsSource.forTopic(topic) else null
+        shortsSource = src
         loadJob = viewLifecycleOwner.lifecycleScope.launch {
             try {
+                if (src != null) {
+                    src.next(minItems = 24, maxRounds = 8).map { it.toUiModel() }.forEach { items.putIfAbsent(it.url, it) }
+                    if (_binding !== b || gen != generation) return@launch
+                    b.list.adapter = adapter
+                    adapter.submitList(items.values.toList())
+                    if (items.isEmpty()) {
+                        b.errorText.text = getString(R.string.shorts_empty)
+                        b.errorView.isVisible = true
+                    }
+                    return@launch
+                }
                 // Movie searches drop most results, so keep paging a few times until
                 // there is something to show.
                 var page: Page? = null
@@ -265,6 +279,22 @@ class BrowseFragment : Fragment() {
 
     private fun loadMore() {
         val b = _binding ?: return
+        shortsSource?.let { src ->
+            if (loadingMore || src.exhausted) return
+            loadingMore = true
+            val gen = generation
+            viewLifecycleOwner.lifecycleScope.launch {
+                try {
+                    val add = src.next()
+                    if (_binding !== b || gen != generation) return@launch
+                    add.map { it.toUiModel() }.forEach { items.putIfAbsent(it.url, it) }
+                    adapter.submitList(items.values.toList())
+                } finally {
+                    if (gen == generation) loadingMore = false
+                }
+            }
+            return
+        }
         val page = nextPage ?: return
         if (loadingMore) return
         loadingMore = true
