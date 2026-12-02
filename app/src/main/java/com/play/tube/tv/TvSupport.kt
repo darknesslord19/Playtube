@@ -14,9 +14,11 @@ import com.play.tube.util.Themes
  */
 object TvSupport {
 
-    fun isTv(context: Context): Boolean =
-        (context.getSystemService(Context.UI_MODE_SERVICE) as? UiModeManager)?.currentModeType ==
-            Configuration.UI_MODE_TYPE_TELEVISION
+    private var cached: Boolean? = null
+
+    fun isTv(context: Context): Boolean = cached ?: (
+        (context.applicationContext.getSystemService(Context.UI_MODE_SERVICE) as? UiModeManager)?.currentModeType ==
+            Configuration.UI_MODE_TYPE_TELEVISION).also { cached = it }
 
     fun attach(activity: Activity) {
         if (!isTv(activity)) return

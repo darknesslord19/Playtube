@@ -28,29 +28,33 @@ object Thumbs {
             view.setImageDrawable(placeholderDrawable(view))
             return
         }
-        val upgraded = original.replace("/hqdefault.", "/hq720.")
-        if (upgraded == original) {
-            // Channel avatars and already-16:9 thumbs pass straight through.
-            view.load(original) {
-                placeholder(placeholderDrawable(view))
-                error(placeholderDrawable(view))
-                crossfade(true)
-            }
-            return
+        // TVs (often weak Wi-Fi boxes): the small 16:9 image is plenty and loads much faster.
+        val tv = com.play.tube.tv.TvSupport.isTv(view.context)
+        val primary = when {
+            tv -> original.replace("/hqdefault.", "/mqdefault.").replace("/hq720.", "/mqdefault.")
+            else -> original.replace("/hqdefault.", "/hq720.")
         }
-        view.load(upgraded) {
+        val fallback = original.replace("/hqdefault.", "/mqdefault.").replace("/hq720.", "/mqdefault.")
+        loadWithRetry(view, primary, fallback, attempt = 0)
+    }
+
+    /** Loads [url]; on failure tries [fallback], then retries a couple of times (flaky networks). */
+    private fun loadWithRetry(view: ImageView, url: String, fallback: String, attempt: Int) {
+        view.setTag(R.id.thumb_url_tag, url)
+        view.load(url) {
             placeholder(placeholderDrawable(view))
             error(placeholderDrawable(view))
-            crossfade(true)
-            listener(
-                onError = { _, _ ->
-                    val fallback = original.replace("/hqdefault.", "/mqdefault.")
-                    view.load(fallback) {
-                        placeholder(placeholderDrawable(view))
-                        error(placeholderDrawable(view))
-                    }
+            crossfade(attempt == 0)
+            listener(onError = { _, _ ->
+                // Recycled for another item meanwhile? Then stop.
+                if (view.getTag(R.id.thumb_url_tag) != url) return@listener
+                when {
+                    url != fallback -> loadWithRetry(view, fallback, fallback, attempt)
+                    attempt < 2 -> view.postDelayed({
+                        if (view.getTag(R.id.thumb_url_tag) == url) loadWithRetry(view, url, fallback, attempt + 1)
+                    }, 1500L * (attempt + 1))
                 }
-            )
+            })
         }
     }
 }
