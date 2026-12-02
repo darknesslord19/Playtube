@@ -29,8 +29,14 @@ object TvSupport {
         }
     }
 
+    /** Makes the views of a TV-hostile layout reachable with the remote. */
+    fun makeFocusable(vararg views: View) = views.forEach { it.isFocusable = true; it.isFocusableInTouchMode = false }
+
     private fun mark(v: View, accent: Int, d: Float) {
-        if (v.width == 0 || v.width > v.rootView.width * 0.95f) return // skip whole-screen containers
+        // Skip scrolling containers and whole-screen layouts; mark the actual item.
+        if (v.width == 0 || v is androidx.recyclerview.widget.RecyclerView || v is android.widget.ScrollView ||
+            v is androidx.core.widget.NestedScrollView ||
+            (v.width >= v.rootView.width * 0.98f && v.height >= v.rootView.height * 0.6f)) return
         if (v.getTag(TAG) == null) v.setTag(TAG, Holder(v.foreground))
         v.foreground = GradientDrawable().apply {
             cornerRadius = 14 * d

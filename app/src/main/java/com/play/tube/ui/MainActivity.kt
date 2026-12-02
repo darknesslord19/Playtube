@@ -416,6 +416,37 @@ class MainActivity : AppCompatActivity() {
             .setInterpolator(android.view.animation.OvershootInterpolator(3f)).start()
     }
 
+    private fun navItems(): List<View> = listOf(
+        binding.navHome, binding.navMusic, binding.navMovies, binding.navShorts,
+        binding.navSubs, binding.navLibrary, binding.navMenu
+    ).filter { it.visibility == View.VISIBLE }
+
+    /**
+     * Android TV: the remote's Back (or Menu) key jumps to the bottom bar, where
+     * left/right picks a tab and OK opens it; Up goes back into the page.
+     */
+    override fun dispatchKeyEvent(event: android.view.KeyEvent): Boolean {
+        if (event.action == android.view.KeyEvent.ACTION_DOWN && com.play.tube.tv.TvSupport.isTv(this)) {
+            val items = navItems()
+            items.forEach { it.isFocusable = true }
+            val focus = currentFocus
+            var p: android.view.ViewParent? = focus?.parent
+            var inNav = focus === binding.floatingNav
+            while (!inNav && p != null) { if (p === binding.floatingNav) inNav = true; p = p.parent }
+            when (event.keyCode) {
+                android.view.KeyEvent.KEYCODE_BACK, android.view.KeyEvent.KEYCODE_MENU -> if (!inNav) {
+                    (items.firstOrNull { it.isSelected } ?: items.firstOrNull())?.requestFocus()
+                    return true
+                }
+                android.view.KeyEvent.KEYCODE_DPAD_UP -> if (inNav) {
+                    val target = binding.floatingNav.focusSearch(focus, View.FOCUS_UP)
+                    if (target != null && target.parent != binding.floatingNav) { target.requestFocus(); return true }
+                }
+            }
+        }
+        return super.dispatchKeyEvent(event)
+    }
+
     private fun select(id: Int) {
         if (id == selectedId) return
         selectedId = id

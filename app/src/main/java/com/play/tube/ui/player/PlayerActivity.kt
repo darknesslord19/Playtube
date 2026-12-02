@@ -271,7 +271,7 @@ class PlayerActivity : AppCompatActivity() {
         binding.actionFavorite.setOnClickListener { toggleFavorite() }
         binding.actionPlaylist.setOnClickListener { showPlaylistSheet() }
         binding.actionShare.setOnClickListener { shareVideo() }
-        binding.actionCast.setOnClickListener { com.play.tube.cast.CastHelper.castCurrent(this) }
+        binding.actionCast.setOnClickListener { com.play.tube.cast.TvRemote.open(this) }
         binding.actionDownload.setOnClickListener { onDownloadClicked() }
         binding.actionTimerLabel.text = com.play.tube.ui.music.SleepTimerSheet.buttonLabel(this)
         binding.actionTimer.setOnClickListener {
