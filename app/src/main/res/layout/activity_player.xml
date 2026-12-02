@@ -92,6 +92,27 @@
         app:layout_constraintTop_toTopOf="@id/playerView"
         app:tint="@color/white" />
 
+    <TextView
+        android:id="@+id/scaleButton"
+        android:layout_width="wrap_content"
+        android:layout_height="36dp"
+        android:layout_marginTop="10dp"
+        android:layout_marginEnd="6dp"
+        android:background="@drawable/bg_icon_scrim"
+        android:drawablePadding="6dp"
+        android:gravity="center"
+        android:paddingStart="12dp"
+        android:paddingEnd="14dp"
+        android:text="Sığdır"
+        android:textColor="@color/white"
+        android:textSize="13sp"
+        android:textStyle="bold"
+        android:visibility="gone"
+        app:drawableStartCompat="@drawable/ic_expand"
+        app:drawableTint="@color/white"
+        app:layout_constraintEnd_toStartOf="@id/modeSwitch"
+        app:layout_constraintTop_toTopOf="@id/playerView" />
+
     <LinearLayout
         android:id="@+id/modeSwitch"
         android:layout_width="76dp"

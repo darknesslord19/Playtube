@@ -271,6 +271,7 @@ class PlayerActivity : AppCompatActivity() {
         binding.actionFavorite.setOnClickListener { toggleFavorite() }
         binding.actionPlaylist.setOnClickListener { showPlaylistSheet() }
         binding.actionShare.setOnClickListener { shareVideo() }
+        binding.scaleButton.setOnClickListener { cycleScale() }
         binding.actionCast.setOnClickListener { com.play.tube.cast.TvRemote.open(this) }
         binding.actionDownload.setOnClickListener { onDownloadClicked() }
         binding.actionTimerLabel.text = com.play.tube.ui.music.SleepTimerSheet.buttonLabel(this)
@@ -808,6 +809,27 @@ class PlayerActivity : AppCompatActivity() {
         binding.fullscreenButton.isVisible = visible
         binding.modeSwitch.isVisible = visible
         binding.settingsButton.isVisible = visible
+        binding.scaleButton.isVisible = visible &&
+            resources.configuration.orientation == Configuration.ORIENTATION_LANDSCAPE
+        binding.scaleButton.text = scaleLabel()
+    }
+
+    private fun scaleLabel(): String = when (AppPrefs.fullscreenScale) {
+        AppPrefs.SCALE_CROP -> "Doldur"
+        AppPrefs.SCALE_STRETCH -> "Uzat"
+        else -> "Sığdır"
+    }
+
+    /** Fullscreen button: Sığdır (whole picture) › Doldur (fill, crops edges) › Uzat (stretch). */
+    private fun cycleScale() {
+        AppPrefs.fullscreenScale = when (AppPrefs.fullscreenScale) {
+            AppPrefs.SCALE_FIT -> AppPrefs.SCALE_CROP
+            AppPrefs.SCALE_CROP -> AppPrefs.SCALE_STRETCH
+            else -> AppPrefs.SCALE_FIT
+        }
+        applyScaleMode()
+        binding.scaleButton.text = scaleLabel()
+        showGestureFeedback(scaleLabel())
     }
 
     /** Latest top inset from the status bar / cutout (0 once bars are hidden). */
@@ -896,6 +918,12 @@ class PlayerActivity : AppCompatActivity() {
             controller.systemBarsBehavior =
                 WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
             controller.hide(WindowInsetsCompat.Type.systemBars())
+            @Suppress("DEPRECATION")
+            window.decorView.systemUiVisibility = (View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY
+                or View.SYSTEM_UI_FLAG_FULLSCREEN or View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                or View.SYSTEM_UI_FLAG_LAYOUT_STABLE or View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
+                or View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION)
+            window.addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN)
             // Draw under the camera cutout too, so the picture really reaches the edges.
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
                 window.attributes = window.attributes.apply {
@@ -904,6 +932,9 @@ class PlayerActivity : AppCompatActivity() {
             }
         } else {
             controller.show(WindowInsetsCompat.Type.systemBars())
+            window.clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN)
+            @Suppress("DEPRECATION")
+            window.decorView.systemUiVisibility = View.SYSTEM_UI_FLAG_LAYOUT_STABLE or View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN
         }
     }
 
