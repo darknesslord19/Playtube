@@ -44,7 +44,7 @@ class PlayTubeApp : Application(), ImageLoaderFactory {
 
         NewPipe.init(
             OkHttpDownloader,
-            Localization("tr", "TR"),
+            Localization("en", "US"),
             ContentCountry(AppPrefs.countryOrDefault)
         )
         // Downloads now run through the app's own multi-thread engine

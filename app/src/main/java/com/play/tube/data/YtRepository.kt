@@ -272,14 +272,32 @@ object YtRepository {
                 )
                 PageResult(LiveFilter.sanitize(info.relatedItems), null)
             } catch (e: Exception) {
-                val handler = service.searchQHFactory.fromQuery(
-                    "top songs",
-                    listOf(YoutubeSearchQueryHandlerFactory.MUSIC_SONGS),
-                    ""
-                )
-                executeSearch(handler, null)
+                val songs = runCatching {
+                    val handler = service.searchQHFactory.fromQuery(
+                        "top songs",
+                        listOf(YoutubeSearchQueryHandlerFactory.MUSIC_SONGS),
+                        ""
+                    )
+                    executeSearch(handler, null)
+                }.getOrNull()
+                if (songs != null && songs.items.isNotEmpty()) songs
+                else musicVideoFallback("türkçe pop hit şarkılar", null)
             }
         }
+
+    /** Plain video search narrowed to song-length videos; used when YouTube Music search gives nothing. */
+    private fun musicVideoFallback(query: String, page: Page?): PageResult {
+        val handler = service.searchQHFactory.fromQuery(
+            query,
+            listOf(YoutubeSearchQueryHandlerFactory.VIDEOS),
+            ""
+        )
+        val r = executeSearch(handler, page)
+        return PageResult(
+            r.items.filter { !it.isShortFormContent && it.duration in 60..900L },
+            r.nextPage
+        )
+    }
 
     /** Video search. Live results are stripped before they reach the UI. */
     suspend fun searchVideos(query: String, page: Page? = null): PageResult =
@@ -302,7 +320,9 @@ object YtRepository {
                 listOf(YoutubeSearchQueryHandlerFactory.MUSIC_SONGS),
                 ""
             )
-            executeSearch(handler, page)
+            val songs = runCatching { executeSearch(handler, page) }.getOrNull()
+            if (songs != null && songs.items.isNotEmpty()) songs
+            else musicVideoFallback("$query şarkı", page)
         }
 
     /** Channel-only search for the Channels tab of the search screen. */

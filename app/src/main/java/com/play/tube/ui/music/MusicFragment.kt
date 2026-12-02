@@ -118,6 +118,10 @@ class MusicFragment : Fragment() {
                 val models = result.items.map { it.toUiModel() }
                 clearMusicSkeleton(b)
                 bindTrending(b, models)
+                if (models.isEmpty()) {
+                    b.errorText.text = getString(R.string.error_no_songs)
+                    b.errorView.isVisible = true
+                }
             } catch (e: kotlinx.coroutines.CancellationException) {
                 // A newer load() cancelled this one: not an error.
                 throw e

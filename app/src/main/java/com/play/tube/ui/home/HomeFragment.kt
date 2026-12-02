@@ -155,7 +155,7 @@ class HomeFragment : Fragment() {
                 try {
                     val r = YtRepository.searchVideos(cat)
                     if (_binding !== b || generation != feedGeneration) return@launch
-                    val models = r.items.filter { it.duration !in 1..75L }.map { it.toUiModel() }
+                    val models = r.items.filter { !it.isShortFormContent && it.duration !in 1..75L }.map { it.toUiModel() }
                     b.list.adapter = adapter
                     adapter.submitList(models)
                     lastLoadedAt = SystemClock.elapsedRealtime()

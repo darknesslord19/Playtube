@@ -33,6 +33,7 @@ import com.play.tube.util.Themes
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import org.schabi.newpipe.extractor.Page
+import org.schabi.newpipe.extractor.stream.StreamInfoItem
 
 /**
  * One screen for two bottom-menu tabs:
@@ -194,9 +195,10 @@ class BrowseFragment : Fragment() {
     }
 
     /** Keeps only real movies (>= 40 min) or real shorts (<= 75 s). */
-    private fun keep(model: VideoUiModel): Boolean =
-        if (mode == MODE_MOVIES) model.durationSec >= MIN_MOVIE_SEC
-        else model.durationSec in 1..MAX_SHORT_SEC
+    private fun keep(item: StreamInfoItem): Boolean =
+        if (mode == MODE_MOVIES) !item.isShortFormContent && item.duration >= MIN_MOVIE_SEC
+        // YouTube reports no length for Shorts in search, so rely on the short-form flag.
+        else item.isShortFormContent || item.duration in 1..MAX_SHORT_SEC
 
     private fun reload() {
         val b = _binding ?: return
@@ -227,7 +229,7 @@ class BrowseFragment : Fragment() {
                     val r = YtRepository.searchVideos(query, page)
                     if (_binding !== b || gen != generation) return@launch
                     page = r.nextPage
-                    r.items.map { it.toUiModel() }.filter { keep(it) }.forEach { items.putIfAbsent(it.url, it) }
+                    r.items.filter { keep(it) }.map { it.toUiModel() }.forEach { items.putIfAbsent(it.url, it) }
                     rounds++
                 } while (items.size < MIN_FIRST_SCREEN && page != null && rounds < 4)
                 nextPage = page
@@ -265,7 +267,7 @@ class BrowseFragment : Fragment() {
                 val r = YtRepository.searchVideos(query, page)
                 if (_binding !== b || gen != generation) return@launch
                 nextPage = r.nextPage
-                r.items.map { it.toUiModel() }.filter { keep(it) }.forEach { items.putIfAbsent(it.url, it) }
+                r.items.filter { keep(it) }.map { it.toUiModel() }.forEach { items.putIfAbsent(it.url, it) }
                 adapter.submitList(items.values.toList())
             } catch (e: kotlinx.coroutines.CancellationException) {
                 throw e

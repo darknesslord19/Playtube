@@ -34,7 +34,14 @@ object Formatters {
         // which are already human friendly. Only trim a leading "Streamed " marker
         // that sometimes appears on ended live content.
         if (textualDate.isNullOrBlank()) return ""
-        return textualDate.removePrefix("Streamed ").removePrefix("Premiered ").trim()
+        val text = textualDate.removePrefix("Streamed ").removePrefix("Premiered ").trim()
+        // The extractor returns English ("3 days ago"); show it in Turkish.
+        val m = Regex("^(\\d+)\\s+(second|minute|hour|day|week|month|year)s?\\s+ago$").find(text) ?: return text
+        val unit = when (m.groupValues[2]) {
+            "second" -> "saniye"; "minute" -> "dakika"; "hour" -> "saat"; "day" -> "gün"
+            "week" -> "hafta"; "month" -> "ay"; else -> "yıl"
+        }
+        return "${m.groupValues[1]} $unit önce"
     }
 
     /**
