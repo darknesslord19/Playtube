@@ -242,6 +242,11 @@ object AppPrefs {
             sp.edit().putString("movie_categories", value.joinToString("\n")).apply()
         }
 
+    /** Shorts: repeat the current short (true, like YouTube) or move on to the next one. */
+    var shortsLoop: Boolean
+        get() = sp.getBoolean("shorts_loop", true)
+        set(value) { sp.edit().putBoolean("shorts_loop", value).apply() }
+
     // ----- Now Playing look -----
 
     const val NP_DEFAULT = "default"

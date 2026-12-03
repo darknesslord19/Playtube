@@ -15,6 +15,8 @@ by devfahim00, modified in 2026 by Nishad. SparkTube is built on NewPipeExtracto
 The bundled NewPipeExtractor jar in app/libs is a bytecode-patched build; see tools/extractor-patch.
 
 Third-party components
+- Shorts feed + loop logic adapted from SmartTube (https://github.com/yuliskov/SmartTube),
+  MIT, Copyright (c) 2020-present yuliskov - see third_party/SmartTube-LICENSE
 - NewPipeExtractor - GPL-3.0
 - AndroidX, Material Components, Media3 (ExoPlayer) - Apache-2.0
 - Coil, OkHttp, kotlinx.coroutines - Apache-2.0

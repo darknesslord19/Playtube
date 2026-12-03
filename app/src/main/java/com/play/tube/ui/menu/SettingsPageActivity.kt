@@ -910,6 +910,11 @@ class SettingsPageActivity : AppCompatActivity() {
     // ----- Video -----
 
     private fun renderVideo(content: LinearLayout) {
+        content.addView(sectionLabel("Shorts"))
+        content.addView(menuRow("Shorts'u tekrarla", getString(if (AppPrefs.shortsLoop) R.string.on else R.string.off)) {
+            AppPrefs.shortsLoop = !AppPrefs.shortsLoop
+            render()
+        })
         content.addView(sectionLabel(getString(R.string.section_quality)))
         content.addView(
             menuRow(getString(R.string.settings_default_quality_wifi), wifiQualityLabel()) {
@@ -1154,6 +1159,7 @@ class SettingsPageActivity : AppCompatActivity() {
             "Müzik türleri" to R.drawable.ic_ln_music,
             "Çalma ekranı düzeni" to R.drawable.ic_ln_palette,
             "Plak rengi" to R.drawable.ic_ln_palette,
+            "Shorts'u tekrarla" to R.drawable.ic_ln_shorts,
             getString(R.string.settings_audio_lang) to R.drawable.ic_ln_dub,
             getString(R.string.settings_default_quality_wifi) to R.drawable.ic_ln_quality,
             getString(R.string.settings_default_quality_data) to R.drawable.ic_ln_quality,

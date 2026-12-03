@@ -250,7 +250,7 @@ class BrowseFragment : Fragment() {
             try {
                 if (src != null) {
                     // Show the first results quickly; the rest fills in while scrolling.
-                    src.next(minItems = 6, maxRounds = 2).map { it.toUiModel() }.forEach { items.putIfAbsent(it.url, it) }
+                    src.next(minItems = 6, maxRounds = 2).forEach { items.putIfAbsent(it.url, it) }
                     if (_binding !== b || gen != generation) return@launch
                     b.list.adapter = listAdapter()
                     submit(items.values.toList())
@@ -304,7 +304,7 @@ class BrowseFragment : Fragment() {
                 try {
                     val add = src.next()
                     if (_binding !== b || gen != generation) return@launch
-                    add.map { it.toUiModel() }.forEach { items.putIfAbsent(it.url, it) }
+                    add.forEach { items.putIfAbsent(it.url, it) }
                     submit(items.values.toList())
                 } finally {
                     if (gen == generation) loadingMore = false

@@ -97,11 +97,15 @@ class ShortsActivity : AppCompatActivity() {
                     .build()
             )
             .build().apply {
-            repeatMode = Player.REPEAT_MODE_ONE
+            // Loop engine (SmartTube): a short repeats, or plays the next one when it ends.
+            repeatMode = if (com.play.tube.util.AppPrefs.shortsLoop) Player.REPEAT_MODE_ONE else Player.REPEAT_MODE_OFF
             playWhenReady = true
         }
         player.addListener(object : Player.Listener {
             override fun onPlaybackStateChanged(state: Int) {
+                if (state == Player.STATE_ENDED && !com.play.tube.util.AppPrefs.shortsLoop) {
+                    list.post { step(1) }
+                }
                 currentHolder()?.loading?.isVisible = state == Player.STATE_BUFFERING
                 if (state == Player.STATE_READY) currentHolder()?.thumb?.isVisible = false
             }
@@ -284,7 +288,7 @@ class ShortsActivity : AppCompatActivity() {
         if (moreJob?.isActive == true || src.exhausted) return
         moreJob = lifecycleScope.launch {
             val known = items.map { it.url }.toHashSet()
-            val add = src.next().map { it.toUiModel() }.filter { known.add(it.url) }
+            val add = src.next().filter { known.add(it.url) }
             if (add.isNotEmpty()) {
                 val from = items.size
                 items.addAll(add)
