@@ -569,12 +569,12 @@ class SettingsPageActivity : AppCompatActivity() {
                 log("Müzik araması HATA: ${e.javaClass.simpleName}: ${(e.message ?: "").take(160)}")
             }
             try {
-                val r = com.play.tube.data.YtRepository.searchVideos("#shorts")
-                val shorts = r.items.filter { it.isShortFormContent || it.duration in 1..75L }
-                log("Shorts araması: ${r.items.size} sonuç, kısa video: ${shorts.size}")
-                shorts.firstOrNull()?.let { probe("Shorts", it.url) }
+                val reel = com.play.tube.ui.shorts.ReelFeed().next()
+                log("Shorts akışı (YouTube reel): ${reel.size} video" +
+                    (reel.firstOrNull()?.let { " · ilk: ${it.title.take(30)}" } ?: ""))
+                reel.firstOrNull()?.let { probe("Shorts", it.url) }
             } catch (e: Exception) {
-                log("Shorts araması HATA: ${e.javaClass.simpleName}: ${(e.message ?: "").take(160)}")
+                log("Shorts akışı HATA: ${e.javaClass.simpleName}: ${(e.message ?: "").take(160)}")
             }
             try {
                 val r = com.play.tube.data.YtRepository.searchVideos("müzik klip")
