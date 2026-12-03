@@ -214,14 +214,20 @@ class ShortsActivity : AppCompatActivity() {
         val factory = ProgressiveMediaSource.Factory(PlaybackCenter.dataSourceFactory)
         fun src(u: String): MediaSource =
             factory.createMediaSource(MediaItem.fromUri(Uri.parse(u)))
-        // Shorts are small: the muxed stream (video + audio in one file) is the most reliable.
-        val muxed = c.muxed.filter { it.effectiveHeight() <= 720 }.maxByOrNull { it.effectiveHeight() }
-            ?: c.muxed.lastOrNull()
-        if (muxed != null) return src(muxed.content)
-        val video = c.videoOnly.filter { it.effectiveHeight() <= 720 }.maxByOrNull { it.effectiveHeight() }
-            ?: c.videoOnly.lastOrNull() ?: return null
+        // Sharp picture: separate HD video + best audio (the single-file
+        // "muxed" stream YouTube offers is only 360p, which looked pixelated).
+        // Cap = the video quality from Settings (Wi-Fi / mobile data), 1080p
+        // when that is "Auto".
+        val pref = com.play.tube.util.AppPrefs.defaultVideoHeightNow(this)
+        val cap = if (pref > 0) pref else 1080
+        fun pickVideo() = c.videoOnly.filter { it.effectiveHeight() <= cap }.maxByOrNull { it.effectiveHeight() }
+            ?: c.videoOnly.minByOrNull { it.effectiveHeight() }
+        val video = pickVideo()
         val audio = c.defaultAudioTrack()?.best ?: c.audioTracks.firstOrNull()?.best
-            ?: return src(video.content)
+        if (video == null || audio == null) {
+            val muxed = c.muxed.maxByOrNull { it.effectiveHeight() } ?: return null
+            return src(muxed.content)
+        }
         return MergingMediaSource(src(video.content), src(audio.content))
     }
 
@@ -236,8 +242,10 @@ class ShortsActivity : AppCompatActivity() {
                 runCatching {
                     val c = StreamCatalog(YtRepository.streamInfo(url))
                     // Warm the connection: fetch the first bytes so the CDN is ready.
-                    val u = c.muxed.filter { it.effectiveHeight() <= 720 }.maxByOrNull { it.effectiveHeight() }?.content
-                        ?: c.videoOnly.firstOrNull()?.content
+                    val pref = com.play.tube.util.AppPrefs.defaultVideoHeightNow(this@ShortsActivity)
+                    val cap = if (pref > 0) pref else 1080
+                    val u = (c.videoOnly.filter { it.effectiveHeight() <= cap }.maxByOrNull { it.effectiveHeight() }
+                        ?: c.muxed.maxByOrNull { it.effectiveHeight() })?.content
                     if (u != null) kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
                         val req = okhttp3.Request.Builder().url(u).header("Range", "bytes=0-65535").build()
                         warmClient.newCall(req).execute().use { it.body?.bytes() }
