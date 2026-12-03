@@ -242,6 +242,17 @@ object AppPrefs {
             sp.edit().putString("movie_categories", value.joinToString("\n")).apply()
         }
 
+    // ----- Now Playing look -----
+
+    const val NP_DEFAULT = "default"
+    const val NP_DARK = "darkness"
+    const val NP_DARK_DECK = "darkness_deck"
+
+    /** Müzik çalma ekranı görünümü: Varsayılan / Darknes düzen / Darknes düzen 1 (pikap). */
+    var nowPlayingStyle: String
+        get() = sp.getString("now_playing_style", NP_DEFAULT) ?: NP_DEFAULT
+        set(value) { sp.edit().putString("now_playing_style", value).apply() }
+
     // ----- Music tab genres -----
 
     /** name to search text; an empty search text means "Trend" (the charts shelf). */

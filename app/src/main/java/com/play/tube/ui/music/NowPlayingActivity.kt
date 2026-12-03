@@ -162,6 +162,8 @@ class NowPlayingActivity : AppCompatActivity() {
             }
         }
 
+        applyStyle()
+
         binding.seekBar.setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
             override fun onProgressChanged(seekBar: SeekBar?, progress: Int, fromUser: Boolean) {
                 if (fromUser) {
@@ -260,6 +262,7 @@ class NowPlayingActivity : AppCompatActivity() {
         binding.title.text = entry.title
         binding.subtitle.text = entry.uploader
         Thumbs.load(binding.art, entry.thumbnailUrl)
+        loadTurntableCover(entry.thumbnailUrl)
         applyArtColor(entry.thumbnailUrl)
         if (lyricsUrl != entry.url) { lyricsUrl = null; lyricLines = emptyList(); activeLine = -1 }
         if (lyricsShown) loadLyrics(entry)
@@ -357,7 +360,12 @@ class NowPlayingActivity : AppCompatActivity() {
         )
         val show = if (lyricsShown) binding.lyricsScroll else binding.art
         val hide = if (lyricsShown) binding.art else binding.lyricsScroll
-        binding.cdHole.isVisible = !lyricsShown
+        binding.cdHole.isVisible = !lyricsShown && style == AppPrefs.NP_DEFAULT
+        turntable?.let { t ->
+            t.animate().alpha(if (lyricsShown) 0f else 1f).setDuration(200)
+                .withEndAction { t.isVisible = !lyricsShown }.start()
+            if (!lyricsShown) t.isVisible = true
+        }
         show.alpha = 0f
         show.isVisible = true
         show.animate().alpha(1f).setDuration(220).start()
@@ -442,8 +450,129 @@ class NowPlayingActivity : AppCompatActivity() {
         binding.playPauseButton.contentDescription = getString(
             if (isPlaying) R.string.cd_pause else R.string.cd_play
         )
+        if (style != AppPrefs.NP_DEFAULT) {
+            // Darknes looks: no spinning CD. The cover breathes (slightly smaller
+            // while paused) and the turntable moves its arm.
+            spinTarget = 0f
+            binding.art.rotation = 0f
+            if (style == AppPrefs.NP_DARK) {
+                val sc = if (isPlaying) 1f else 0.9f
+                binding.art.animate().scaleX(sc).scaleY(sc).setDuration(350).start()
+            }
+            turntable?.setPlaying(isPlaying, animate = turntable?.isLaidOut == true)
+            binding.playPauseButton.setColorFilter(0xFF0A0A0C.toInt())
+            return
+        }
         spinTarget = if (AppPrefs.animations && isPlaying) SPIN_DEG_PER_SEC else 0f
         startSpinLoop()
+    }
+
+    // ----- Çalma ekranı görünümü (Varsayılan / Darknes / Darknes 1) -----
+
+    private val style: String = AppPrefs.nowPlayingStyle
+    private var turntable: TurntableView? = null
+    private var speedButton: android.widget.ImageButton? = null
+
+    private fun dpx(v: Int) = (v * resources.displayMetrics.density).toInt()
+
+    private fun applyStyle() {
+        if (style == AppPrefs.NP_DEFAULT) return
+        val b = binding
+        // Square cover with soft corners instead of a CD.
+        b.cdHole.isVisible = false
+        b.art.rotation = 0f
+        b.art.setPadding(0, 0, 0, 0)
+        b.art.strokeWidth = 0f
+        b.art.shapeAppearanceModel = com.google.android.material.shape.ShapeAppearanceModel.builder()
+            .setAllCornerSizes(dpx(24).toFloat()).build()
+        b.art.elevation = dpx(18).toFloat()
+        // Glass buttons, white play button, glass tool bar and up-next card.
+        b.backButton.setBackgroundResource(R.drawable.bg_glass_btn)
+        b.queueButton.setBackgroundResource(R.drawable.bg_glass_btn)
+        b.favoriteButton.setBackgroundResource(R.drawable.bg_glass_btn)
+        b.playPauseButton.setBackgroundResource(R.drawable.bg_play_white)
+        b.playPauseButton.setColorFilter(0xFF0A0A0C.toInt())
+        b.playPauseButton.layoutParams = b.playPauseButton.layoutParams.apply { width = dpx(78); height = dpx(78) }
+        b.prevButton.setColorFilter(android.graphics.Color.WHITE)
+        b.nextButton.setColorFilter(android.graphics.Color.WHITE)
+        b.actionsRow.setBackgroundResource(R.drawable.bg_glass_bar)
+        b.actionsRow.setPadding(dpx(4), dpx(4), dpx(4), dpx(4))
+        (b.actionsRow.layoutParams as? android.view.ViewGroup.MarginLayoutParams)?.topMargin = dpx(14)
+        b.upNextCard.setBackgroundResource(R.drawable.bg_glass_bar)
+        b.title.textSize = 22f
+        b.title.typeface = android.graphics.Typeface.create("sans-serif-black", android.graphics.Typeface.NORMAL)
+        // Extra tools: speed, TV, share.
+        fun tool(icon: Int, desc: String, click: (android.widget.ImageButton) -> Unit) =
+            android.widget.ImageButton(this).apply {
+                setImageResource(icon)
+                setColorFilter(getColor(R.color.on_surface))
+                contentDescription = desc
+                background = null
+                setBackgroundResource(android.R.color.transparent)
+                setOnClickListener { click(this) }
+                b.actionsRow.addView(this, android.widget.LinearLayout.LayoutParams(0, dpx(46), 1f))
+            }
+        speedButton = tool(R.drawable.ic_ln_speed, "Hız") { cycleSpeed(it) }
+        tool(R.drawable.ic_ln_cast, "TV'de oynat") { com.play.tube.cast.TvRemote.open(this) }
+        tool(R.drawable.ic_ln_share, "Paylaş") { shareSong() }
+        bindSpeed()
+
+        if (style == AppPrefs.NP_DARK_DECK) {
+            b.art.isVisible = false
+            val t = TurntableView(this).apply {
+                accent = Themes.accentColor(this@NowPlayingActivity)
+                contentDescription = "Pikap"
+                isClickable = true
+                setOnClickListener { b.playPauseButton.performClick() }
+            }
+            b.artContainer.addView(t, 0, android.widget.FrameLayout.LayoutParams(
+                android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+                android.view.ViewGroup.LayoutParams.WRAP_CONTENT,
+                android.view.Gravity.CENTER
+            ))
+            turntable = t
+            b.playingLabel.text = "PİKAPTA ÇALIYOR"
+        }
+    }
+
+    private fun loadTurntableCover(url: String) {
+        val t = turntable ?: return
+        if (url.isBlank()) return
+        val req = coil.request.ImageRequest.Builder(this)
+            .data(url).allowHardware(false).size(320)
+            .target { dr ->
+                val bmp = (dr as? android.graphics.drawable.BitmapDrawable)?.bitmap ?: return@target
+                if (!isFinishing) t.setCover(bmp, artTint.takeIf { it != 0 } ?: Themes.accentColor(this))
+            }.build()
+        coil.Coil.imageLoader(this).enqueue(req)
+    }
+
+    private val speeds = floatArrayOf(1f, 1.25f, 1.5f, 0.75f)
+
+    private fun currentSpeed(): Float =
+        runCatching { PlaybackCenter.player.playbackParameters.speed }.getOrDefault(1f)
+
+    private fun cycleSpeed(btn: android.widget.ImageButton) {
+        val cur = currentSpeed()
+        val i = speeds.indexOfFirst { kotlin.math.abs(it - cur) < 0.01f }
+        val next = speeds[(i + 1).mod(speeds.size)]
+        PlaybackCenter.setSpeed(next)
+        android.widget.Toast.makeText(this, "Hız ${if (next % 1f == 0f) next.toInt() else next}x", android.widget.Toast.LENGTH_SHORT).show()
+        bindSpeed()
+    }
+
+    private fun bindSpeed() {
+        val btn = speedButton ?: return
+        val on = kotlin.math.abs(currentSpeed() - 1f) > 0.01f
+        btn.setColorFilter(if (on) Themes.accentColor(this) else getColor(R.color.on_surface))
+    }
+
+    private fun shareSong() {
+        val e = PlaybackCenter.currentEntry ?: return
+        startActivity(android.content.Intent.createChooser(
+            android.content.Intent(android.content.Intent.ACTION_SEND).setType("text/plain")
+                .putExtra(android.content.Intent.EXTRA_TEXT, "${e.title}\n${e.url}"),
+            getString(R.string.share_via)))
     }
 
     private fun bindModes() {

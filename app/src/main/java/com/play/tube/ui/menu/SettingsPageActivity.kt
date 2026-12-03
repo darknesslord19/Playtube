@@ -735,6 +735,31 @@ class SettingsPageActivity : AppCompatActivity() {
             .show()
     }
 
+    private fun nowPlayingStyleLabel() = when (AppPrefs.nowPlayingStyle) {
+        AppPrefs.NP_DARK -> "Darknes düzen"
+        AppPrefs.NP_DARK_DECK -> "Darknes düzen 1"
+        else -> "Varsayılan düzen"
+    }
+
+    private fun showNowPlayingStylePicker() {
+        val options = listOf(
+            AppPrefs.NP_DEFAULT to "Varsayılan düzen  ·  dönen CD",
+            AppPrefs.NP_DARK to "Darknes düzen  ·  büyük kapak, cam düğmeler",
+            AppPrefs.NP_DARK_DECK to "Darknes düzen 1  ·  pikap (plak ve kol)"
+        )
+        val current = options.indexOfFirst { it.first == AppPrefs.nowPlayingStyle }
+        com.play.tube.ui.common.PremiumDialog(this)
+            .setTitle("Çalma ekranı düzeni")
+            .setSingleChoiceItems(options.map { it.second }.toTypedArray(), current) { dialog, which ->
+                AppPrefs.nowPlayingStyle = options[which].first
+                dialog.dismiss()
+                render()
+                Toast.makeText(this, "Çalma ekranı bir sonraki açılışta yeni düzende", Toast.LENGTH_SHORT).show()
+            }
+            .setNegativeButton(android.R.string.cancel, null)
+            .show()
+    }
+
     // ----- Music genres -----
 
     /** Add, edit, reorder and delete the genre tiles on the Müzik tab. */
@@ -950,6 +975,8 @@ class SettingsPageActivity : AppCompatActivity() {
     // ----- Music -----
 
     private fun renderMusic(content: LinearLayout) {
+        content.addView(sectionLabel("Çalma ekranı"))
+        content.addView(menuRow("Çalma ekranı düzeni", nowPlayingStyleLabel()) { showNowPlayingStylePicker() })
         content.addView(sectionLabel("Türler"))
         content.addView(
             menuRow("Müzik türleri", "${AppPrefs.musicGenres.size} tür") { showMusicGenresSheet() }
@@ -1118,6 +1145,7 @@ class SettingsPageActivity : AppCompatActivity() {
             getString(R.string.about_row_title) to R.drawable.ic_ln_info,
             getString(R.string.settings_movie_categories) to R.drawable.ic_ln_grid,
             "Müzik türleri" to R.drawable.ic_ln_music,
+            "Çalma ekranı düzeni" to R.drawable.ic_ln_palette,
             getString(R.string.settings_audio_lang) to R.drawable.ic_ln_dub,
             getString(R.string.settings_default_quality_wifi) to R.drawable.ic_ln_quality,
             getString(R.string.settings_default_quality_data) to R.drawable.ic_ln_quality,
