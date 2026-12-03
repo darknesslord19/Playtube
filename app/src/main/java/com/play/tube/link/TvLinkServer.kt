@@ -77,7 +77,7 @@ object TvLinkServer {
         try {
             val m = app.getSystemService(Context.NSD_SERVICE) as NsdManager
             val info = NsdServiceInfo().apply {
-                serviceName = "PlayTube ${deviceName()}"
+                serviceName = "DarknesTube ${deviceName()}"
                 serviceType = SERVICE_TYPE
                 setPort(port)
             }

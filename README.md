@@ -1,4 +1,4 @@
-# PlayTube
+# DarknesTube
 
 A lightweight, anonymous YouTube client for Android (Kotlin, Material 3, NewPipeExtractor).
 

@@ -143,7 +143,7 @@ class ThemeActivity : AppCompatActivity() {
                 orientation = LinearLayout.VERTICAL
                 setPadding(dp(12), 0, 0, 0)
                 addView(text("Örnek video", 14.5f, onSurface, bold = true))
-                addView(text("PlayTube · 2:41 / 4:38", 12f, variant))
+                addView(text("DarknesTube · 2:41 / 4:38", 12f, variant))
             })
         })
         addView(LinearLayout(context).apply {

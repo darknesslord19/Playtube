@@ -125,7 +125,7 @@ class SettingsPageActivity : AppCompatActivity() {
             content.addView(menuRow("Bağlanma kodu", com.play.tube.link.TvLinkServer.pin(this)) {
                 com.play.tube.ui.common.PremiumDialog(this)
                     .setTitle("Bağlanma kodu: " + com.play.tube.link.TvLinkServer.pin(this))
-                    .setMessage("Telefonda PlayTube'da bir video açın › \"TV'de oynat\" › listeden \"" +
+                    .setMessage("Telefonda DarknesTube'da bir video açın › \"TV'de oynat\" › listeden \"" +
                         com.play.tube.link.TvLinkServer.deviceName() + "\" seçin › bu kodu yazın.\n\nTelefon ile TV aynı Wi-Fi'de olmalı ve TV'de PlayTube açık olmalı.")
                     .setPositiveButton(android.R.string.ok, null)
                     .show()

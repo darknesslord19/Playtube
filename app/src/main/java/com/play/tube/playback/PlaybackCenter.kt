@@ -68,7 +68,7 @@ import java.util.concurrent.atomic.AtomicLong
  * error message, which silently stops working if the message ever changes.
  */
 class LiveContentException :
-    IOException("This is a live stream, which PlayTube doesn't support playing.")
+    IOException("This is a live stream, which DarknesTube doesn't support playing.")
 
 /** Best-effort height: itag height or parsed from the resolution string ("1080p60"). */
 fun VideoStream.effectiveHeight(): Int =
@@ -300,7 +300,7 @@ object PlaybackCenter {
         try {
             val alarms = appContext.getSystemService(Context.ALARM_SERVICE) as android.app.AlarmManager
             alarms.setExact(android.app.AlarmManager.ELAPSED_REALTIME_WAKEUP,
-                sleepTimer.deadlineMs!!, "PlayTube sleep timer", timerAlarm, timerHandler)
+                sleepTimer.deadlineMs!!, "DarknesTube sleep timer", timerAlarm, timerHandler)
         } catch (_: SecurityException) { /* OEM restriction: service ticker still checks. */ }
         sleepTimerJob = scope.launch {
             while (isActive && sleepTimer.mode == SleepTimerState.Mode.DURATION) {

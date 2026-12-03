@@ -48,7 +48,7 @@ object CrashReporter {
     private const val TAG = "CrashReporter"
 
     /** Folder name used on the user's device (Download/PlayTube on API 29+). */
-    const val FOLDER_NAME = "PlayTube"
+    const val FOLDER_NAME = "DarknesTube"
 
     private const val FILE_PREFIX = "playtube-crash-"
     private const val FILE_SUFFIX = ".log"
@@ -168,7 +168,7 @@ object CrashReporter {
         val runtime = Runtime.getRuntime()
 
         val sb = StringBuilder()
-        sb.append("PlayTube crash report\n")
+        sb.append("DarknesTube crash report\n")
         sb.append("========================================\n")
         sb.append("Time:    ").append(stamp).append('\n')
         sb.append("App:     ").append(BuildConfig.VERSION_NAME)

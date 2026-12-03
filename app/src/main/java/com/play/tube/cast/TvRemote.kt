@@ -132,7 +132,7 @@ object TvRemote {
         val root = column(a)
         root.addView(title(a, "TV'de oynat"))
         root.addView(body(a,
-            "TV'de PlayTube'u açın. Menü ekranının en üstünde \"Telefondan kumanda kodu\" yazar (4 hane). O kodu yazın.\n\n" +
+            "TV'de DarknesTube'u açın. Menü ekranının en üstünde \"Telefondan kumanda kodu\" yazar (4 hane). O kodu yazın.\n\n" +
             "TV'deki YouTube uygulamasına göndermek isterseniz oradaki 12 haneli kodu da yazabilirsiniz."))
         val field = EditText(a).apply {
             hint = "Kod"
@@ -159,10 +159,10 @@ object TvRemote {
             a.lifecycleScope.launch {
                 try {
                     if (code.length <= 6) {
-                        status.text = "Wi-Fi'de PlayTube TV aranıyor…"
+                        status.text = "Wi-Fi'de DarknesTube TV aranıyor…"
                         val tv = com.play.tube.link.TvLinkClient.findByPin(a, code)
                         if (tv == null) {
-                            status.text = "TV bulunamadı. Kod doğru mu, TV'de PlayTube açık mı, ikisi aynı Wi-Fi'de mi?"
+                            status.text = "TV bulunamadı. Kod doğru mu, TV'de DarknesTube açık mı, ikisi aynı Wi-Fi'de mi?"
                         } else {
                             com.play.tube.link.TvLinkClient.save(a, tv, code)
                             sheet.dismiss()

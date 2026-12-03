@@ -86,7 +86,7 @@ object YouTubeTvLink {
             mapOf(
                 "device" to "REMOTE_CONTROL",
                 "app" to "youtube-desktop",
-                "name" to "PlayTube",
+                "name" to "DarknesTube",
                 "id" to deviceId,
                 "mdx-version" to "3",
                 "loungeIdToken" to s.token,
@@ -100,7 +100,7 @@ object YouTubeTvLink {
     }
 
     private fun command(s: Screen, cmd: String, args: Map<String, String>) {
-        val url = "$BASE/bc/bind?device=REMOTE_CONTROL&app=youtube-desktop&name=PlayTube" +
+        val url = "$BASE/bc/bind?device=REMOTE_CONTROL&app=youtube-desktop&name=DarknesTube" +
             "&loungeIdToken=${s.token}&id=$deviceId&SID=$sid&gsessionid=$gsid&VER=8&v=2&RID=${rid++}&CVER=1"
         val form = LinkedHashMap<String, String>()
         form["count"] = "1"

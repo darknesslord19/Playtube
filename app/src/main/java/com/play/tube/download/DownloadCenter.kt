@@ -263,7 +263,7 @@ object DownloadCenter {
     /** @return the local file path of the destination. */
     private fun destinationPath(context: Context, fileName: String, type: String): String {
         val base = context.getExternalFilesDir(dirOf(type)) ?: context.filesDir
-        return File(File(base, "PlayTube"), fileName).absolutePath
+        return File(File(base, "DarknesTube"), fileName).absolutePath
     }
 
     /** Starts a single-file download (AUDIO or VIDEO). */

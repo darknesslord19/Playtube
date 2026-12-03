@@ -70,7 +70,7 @@ object TvLinkClient {
             override fun onResolveFailed(i: NsdServiceInfo, e: Int) { done = true }
             override fun onServiceResolved(i: NsdServiceInfo) {
                 val host = i.host?.hostAddress
-                if (host != null) result = Tv(i.serviceName.removePrefix("PlayTube ").ifBlank { "TV" }, host, i.port)
+                if (host != null) result = Tv(i.serviceName.removePrefix("DarknesTube ").removePrefix("PlayTube ").ifBlank { "TV" }, host, i.port)
                 done = true
             }
         })

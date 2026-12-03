@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">PlayTube</string>
+    <string name="app_name">DarknesTube</string>
     <string name="downloads_search_hint">İndirilenlerde ara</string>
     <string name="folder_all">Tümü</string>
     <string name="folder_music">Müzik</string>
@@ -25,7 +25,7 @@
     <string name="notif_favorite">Favori</string>
     <string name="notif_unfavorite">Favoriden çıkar</string>
     <string name="notif_close">Kapat</string>
-    <string name="splash_word_play">Play</string>
+    <string name="splash_word_play">Darknes</string>
     <string name="splash_word_tube">Tube</string>
     <string name="splash_tagline">İZLE  ·  DİNLE  ·  İNDİR</string>
 
@@ -77,12 +77,12 @@
     <string name="clear_favorites_confirm">Tüm favori videolar kaldırılsın mı?</string>
     <string name="favorites_cleared">Favoriler temizlendi</string>
     <string name="about">Hakkında</string>
-    <string name="about_text">PlayTube, Kotlin ve NewPipeExtractor ile yapılmış hafif bir Android YouTube istemcisidir. Ülkeye göre video önerir ve canlı yayınları hiç göstermez. Bu proje eğitim amaçlıdır; YouTube veya Google ile bağlantısı yoktur. devfahim00\'ın açık kaynaklı SparkTube projesi ve NewPipeExtractor temel alınmıştır, GPLv3 lisanslıdır.</string>
+    <string name="about_text">DarknesTube, Kotlin ve NewPipeExtractor ile yapılmış hafif bir Android YouTube istemcisidir. Ülkeye göre video önerir ve canlı yayınları hiç göstermez. Bu proje eğitim amaçlıdır; YouTube veya Google ile bağlantısı yoktur. devfahim00\'ın açık kaynaklı SparkTube projesi ve NewPipeExtractor temel alınmıştır, GPLv3 lisanslıdır.</string>
     <string name="github">Orijinal proje</string>
     <string name="version_fmt">Sürüm %1$s</string>
 
     <!-- Player / errors -->
-    <string name="live_not_supported">Canlı yayınlar PlayTube\'da gösterilmez</string>
+    <string name="live_not_supported">Canlı yayınlar DarknesTube\'da gösterilmez</string>
     <string name="error_no_results">Video bulunamadı</string>
     <string name="error_no_songs">Şarkı bulunamadı</string>
     <string name="error_no_streams">Bu video oynatılamıyor</string>
@@ -120,7 +120,7 @@
     <string name="download_audio_section">Yalnızca ses</string>
     <string name="download_video_section">Yalnızca video</string>
     <string name="download_av_section">Video + Ses</string>
-    <string name="download_pair_note">Video ve ses kayıtlarını çift olarak indirir — PlayTube\'da birlikte oynatılırlar</string>
+    <string name="download_pair_note">Video ve ses kayıtlarını çift olarak indirir — DarknesTube\'da birlikte oynatılırlar</string>
     <string name="download_muxed_note">En iyi kalite (video + ses tek dosyada, her oynatıcıda çalışır)</string>
     <string name="download_delete_confirm">Bu indirme silinsin mi?</string>
     <string name="download_deleted">İndirme silindi</string>
@@ -238,7 +238,7 @@
 
     <!-- Crash logs (local, Firebase-free crash reporting) -->
     <string name="settings_crash_logs">Çökme kayıtları</string>
-    <string name="crash_logs_location_hint">Çökme kayıtları cihazınızdaki PlayTube klasöründe düz metin dosyası olarak saklanır</string>
+    <string name="crash_logs_location_hint">Çökme kayıtları cihazınızdaki DarknesTube klasöründe düz metin dosyası olarak saklanır</string>
     <string name="crash_logs_empty">Henüz çökme kaydı yok. Uygulama çökerse rapor burada otomatik görünür.</string>
     <string name="crash_log_share">Çökme kaydını paylaş</string>
     <string name="crash_logs_share_all">Tüm kayıtları paylaş</string>
@@ -279,7 +279,7 @@
     <string name="later">Sonra</string>
     <string name="update_required_title">Güncelleme gerekli</string>
     <string name="update_optional_title">Güncelleme var</string>
-    <string name="update_required_msg">PlayTube\'un yeni sürümü hazır. Uygulamayı kullanmaya devam etmek için lütfen güncelleyin.</string>
+    <string name="update_required_msg">DarknesTube\'un yeni sürümü hazır. Uygulamayı kullanmaya devam etmek için lütfen güncelleyin.</string>
     <string name="update_version_fmt">%1$s  →  %2$s</string>
     <string name="update_whats_new">Yenilikler</string>
     <string name="update_btn_update">Şimdi güncelle</string>
@@ -291,7 +291,7 @@
     <string name="update_speed_fmt">%1$s/s</string>
     <string name="update_failed">İndirme başarısız. Bağlantınızı kontrol edip tekrar deneyin.</string>
     <string name="update_bad_file">İndirilen dosya bozuk. Lütfen tekrar deneyin.</string>
-    <string name="update_allow_install">PlayTube\'un uygulama yüklemesine izin verin, sonra geri dönün</string>
+    <string name="update_allow_install">DarknesTube\'un uygulama yüklemesine izin verin, sonra geri dönün</string>
     <string name="update_not_configured">Güncelleme denetimi henüz ayarlanmadı</string>
     <string name="update_check_failed">Güncellemeler denetlenemedi</string>
 
@@ -458,36 +458,36 @@
     <string name="developer_hint_fmt">%1$s · %2$s</string>
     <string name="dev_title">Geliştirici bilgisi</string>
     <string name="dev_role">Geliştirici ve Tasarımcı</string>
-    <string name="dev_about_text">PlayTube, %1$s tarafından tasarlandı ve geliştirildi. Fikirler, sorunlar ya da uygulamayla ilgili her konu için Telegram\'dan yazın.</string>
+    <string name="dev_about_text">DarknesTube, %1$s tarafından tasarlandı ve geliştirildi. Fikirler, sorunlar ya da uygulamayla ilgili her konu için Telegram\'dan yazın.</string>
     <string name="dev_section_contact">İletişim</string>
     <string name="dev_telegram_label">Telegram</string>
     <string name="dev_section_app">Uygulama hakkında</string>
-    <string name="dev_app_name">PlayTube</string>
+    <string name="dev_app_name">DarknesTube</string>
     <string name="dev_app_version">Sürüm %1$s (yapı %2$d)</string>
     <string name="dev_copied">Kopyalandı</string>
     <string name="dev_copy_hint">Kullanıcı adını kopyalamak için basılı tutun</string>
     <string name="about_row_title">Uygulama hakkında</string>
     <string name="about_row_hint">Özgür yazılım, katkıda bulunanlar, kaynak kodu</string>
-    <string name="about_page_title">PlayTube hakkında</string>
-    <string name="about_page_summary">PlayTube özgür yazılımdır: GNU Genel Kamu Lisansı sürüm 3 koşulları altında yeniden dağıtabilir ve değiştirebilirsiniz. HİÇBİR GARANTİ VERMEZ.</string>
-    <string name="about_page_modified">PlayTube, devfahim00\'ın SparkTube 1.4.2 sürümünün, 2026\'da %1$s tarafından değiştirilmiş halidir. SparkTube, NewPipe ekibinin NewPipeExtractor projesi üzerine kuruludur.</string>
+    <string name="about_page_title">DarknesTube hakkında</string>
+    <string name="about_page_summary">DarknesTube özgür yazılımdır: GNU Genel Kamu Lisansı sürüm 3 koşulları altında yeniden dağıtabilir ve değiştirebilirsiniz. HİÇBİR GARANTİ VERMEZ.</string>
+    <string name="about_page_modified">DarknesTube, devfahim00\'ın SparkTube 1.4.2 sürümünün, 2026\'da %1$s tarafından değiştirilmiş halidir. SparkTube, NewPipe ekibinin NewPipeExtractor projesi üzerine kuruludur.</string>
     <string name="about_btn_source">Kaynak kodu</string>
     <string name="about_btn_license">GNU GPL v3 lisansı</string>
     <string name="about_section_libs">Açık kaynak kütüphaneler</string>
     <string name="about_libs_text">NewPipeExtractor — GPL-3.0\nAndroidX, Material Components, Media3 — Apache-2.0\nCoil, OkHttp, kotlinx.coroutines — Apache-2.0\njsoup — MIT\nRhino — MPL-2.0\nProtocol Buffers — BSD-3-Clause\nDiğer kütüphaneler kendi lisanslarıyla app/build.gradle.kts dosyasında listelenmiştir.</string>
     <string name="about_section_data">Veri kaynakları</string>
     <string name="about_data_text">SponsorBlock bölümleri SponsorBlock topluluğuna aittir, CC BY-NC-SA 4.0 lisanslıdır (sponsor.ajay.app). Senkronize şarkı sözleri lrclib.net üzerinden alınır.</string>
-    <string name="about_disclaimer">PlayTube; YouTube veya Google ile bağlantılı değildir, onlar tarafından onaylanmamış ya da desteklenmemiştir. YouTube, Google LLC\'nin ticari markasıdır.</string>
+    <string name="about_disclaimer">DarknesTube; YouTube veya Google ile bağlantılı değildir, onlar tarafından onaylanmamış ya da desteklenmemiştir. YouTube, Google LLC\'nin ticari markasıdır.</string>
     <string name="about_source_not_set">Kaynak bağlantısı henüz ayarlanmadı</string>
     <string name="section_about">Hakkında</string>
     <string name="about_btn_privacy">Gizlilik politikası (çevrimiçi)</string>
     <string name="about_section_privacy">Gizlilik politikası</string>
     <string name="about_section_perms">İzinler</string>
-    <string name="about_privacy_text">Son güncelleme: 23 Kasım 2026\n\nPlayTube hesap gerektirmez; kişisel veri toplamaz, satmaz ve paylaşmaz. Reklam, analiz ve takip yoktur. Geliştirici uygulamadan hiçbir veri almaz.\n\nYalnızca cihazınızda saklananlar\nİzleme geçmişi, arama geçmişi, abonelikler, oynatma listeleri, favoriler, daha sonra izle, indirmeler, ayarlar ve yerel çökme kayıtları. Çökme kayıtları yalnızca siz paylaşmayı seçtiğinizde paylaşılır. Her şeyi Ayarlar → Verileri temizle bölümünden silebilirsiniz; uygulamayı kaldırmak da hepsini siler.\n\nUygulamanın kurduğu ağ bağlantıları\n• Arama yapmak, video, yorum, küçük resim ve yayınları yüklemek için YouTube ve Google sunucuları (youtube.com, googlevideo.com, ytimg.com). Her tarayıcıda olduğu gibi bu sunucular IP adresinizi görür.\n• SponsorBlock (sponsor.ajay.app), yalnızca açıkken: video kimliğinin özetinin ilk 4 karakterini alır; kimliğin tamamını ya da kim olduğunuzu asla almaz.\n• Şarkı sözleri için lrclib.net: şarkı adını, kanal adını ve süreyi alır.\n• Güncelleme sunucusu: bu sürümde güncelleme denetimi kapalıdır.\n• Telegram ve GitHub bağlantıları yalnızca dokunduğunuzda tarayıcınızda veya uygulamada açılır.\n\nSesli arama, telefonunuzdaki konuşma tanıma hizmetini kullanır; bu hizmet kendi sağlayıcısının gizlilik politikasına tabidir.\n\nPlayTube çocuklara yönelik değildir. Bu politika yalnızca yeni bir uygulama sürümüyle değişir.\n\nİletişim: Telegram %1$s</string>
+    <string name="about_privacy_text">Son güncelleme: 23 Kasım 2026\n\nDarknesTube hesap gerektirmez; kişisel veri toplamaz, satmaz ve paylaşmaz. Reklam, analiz ve takip yoktur. Geliştirici uygulamadan hiçbir veri almaz.\n\nYalnızca cihazınızda saklananlar\nİzleme geçmişi, arama geçmişi, abonelikler, oynatma listeleri, favoriler, daha sonra izle, indirmeler, ayarlar ve yerel çökme kayıtları. Çökme kayıtları yalnızca siz paylaşmayı seçtiğinizde paylaşılır. Her şeyi Ayarlar → Verileri temizle bölümünden silebilirsiniz; uygulamayı kaldırmak da hepsini siler.\n\nUygulamanın kurduğu ağ bağlantıları\n• Arama yapmak, video, yorum, küçük resim ve yayınları yüklemek için YouTube ve Google sunucuları (youtube.com, googlevideo.com, ytimg.com). Her tarayıcıda olduğu gibi bu sunucular IP adresinizi görür.\n• SponsorBlock (sponsor.ajay.app), yalnızca açıkken: video kimliğinin özetinin ilk 4 karakterini alır; kimliğin tamamını ya da kim olduğunuzu asla almaz.\n• Şarkı sözleri için lrclib.net: şarkı adını, kanal adını ve süreyi alır.\n• Güncelleme sunucusu: bu sürümde güncelleme denetimi kapalıdır.\n• Telegram ve GitHub bağlantıları yalnızca dokunduğunuzda tarayıcınızda veya uygulamada açılır.\n\nSesli arama, telefonunuzdaki konuşma tanıma hizmetini kullanır; bu hizmet kendi sağlayıcısının gizlilik politikasına tabidir.\n\nDarknesTube çocuklara yönelik değildir. Bu politika yalnızca yeni bir uygulama sürümüyle değişir.\n\nİletişim: Telegram %1$s</string>
     <string name="about_perms_text">İnternet ve ağ durumu: içerik yüklemek ve Wi-Fi\'ı algılamak için.\nBildirimler ve ön plan hizmeti: uygulama arka plandayken oynatma denetimleri için.\nUyanık tutma: ekran kapalıyken oynatmaya devam etmek için.\nPaket yükleme: yalnızca onayladığınız bir güncellemeyi yüklemek için.</string>
     <string name="tamper_title">Değiştirilmiş kopya algılandı</string>
-    <string name="tamper_message">Bu APK, PlayTube\'un resmi anahtarıyla imzalanmamış.</string>
-    <string name="tamper_open_official">En son PlayTube\'u indir</string>
+    <string name="tamper_message">Bu APK, DarknesTube\'un resmi anahtarıyla imzalanmamış.</string>
+    <string name="tamper_open_official">En son DarknesTube\'u indir</string>
     <string name="tamper_close">Kapat</string>
     <string name="menu_feedback">Geri bildirim gönder</string>
     <string name="menu_feedback_hint">Sorun bildirin ya da fikir önerin</string>
