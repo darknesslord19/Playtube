@@ -242,6 +242,35 @@ object AppPrefs {
             sp.edit().putString("movie_categories", value.joinToString("\n")).apply()
         }
 
+    // ----- Music tab genres -----
+
+    /** name to search text; an empty search text means "Trend" (the charts shelf). */
+    val DEFAULT_MUSIC_GENRES: List<Pair<String, String>> = listOf(
+        "Trend" to "",
+        "Türkçe Pop" to "türkçe pop şarkılar",
+        "Pop" to "pop hits",
+        "Rap" to "türkçe rap şarkılar",
+        "Rock" to "rock şarkılar",
+        "Arabesk" to "arabesk şarkılar",
+        "Halk Müziği" to "türk halk müziği",
+        "Slow" to "slow şarkılar",
+        "Elektronik" to "edm hits",
+        "Lofi" to "lofi müzik",
+        "Klasik" to "klasik müzik",
+        "Enstrümantal" to "enstrümantal müzik"
+    )
+
+    /** User editable music genres shown as tiles on the Müzik tab. */
+    var musicGenres: List<Pair<String, String>>
+        get() = sp.getString("music_genres", null)
+            ?.split("\n")?.filter { it.isNotBlank() }
+            ?.map { it.substringBefore("\t").trim() to it.substringAfter("\t", "").trim() }
+            ?.filter { it.first.isNotEmpty() }
+            ?: DEFAULT_MUSIC_GENRES
+        set(value) {
+            sp.edit().putString("music_genres", value.joinToString("\n") { "${it.first}\t${it.second}" }).apply()
+        }
+
     // ----- Audio language (dubbing) -----
 
     const val AUDIO_LANG_TR = "tr"

@@ -82,6 +82,7 @@ class MusicFragment : Fragment() {
 
     override fun onResume() {
         super.onResume()
+        refreshGenresIfChanged()
         if (binding.shelfRow.childCount == 0) {
             load()
         }
@@ -194,7 +195,16 @@ class MusicFragment : Fragment() {
         }
     }
 
+    private var genresShown: List<Pair<String, String>>? = null
+
+    private fun refreshGenresIfChanged() {
+        if (_binding == null) return
+        val now = com.play.tube.util.AppPrefs.musicGenres
+        if (genresShown != null && genresShown != now) buildGenreTiles()
+    }
+
     private fun buildGenreTiles() {
+        genresShown = com.play.tube.util.AppPrefs.musicGenres
         val grid = binding.genreGrid
         grid.removeAllViews()
         val margin = dp(6)
@@ -275,19 +285,18 @@ class MusicFragment : Fragment() {
     }
 
     companion object {
-        private val GENRES = listOf(
-            Genre("Trending", null, 0xFF1DB954.toInt(), 0xFF126B3A.toInt()),
-            Genre("Pop", "pop hits", 0xFFF06292.toInt(), 0xFFAD1457.toInt()),
-            Genre("Hip-Hop", "hip hop hits", 0xFF7E57C2.toInt(), 0xFF4527A0.toInt()),
-            Genre("Bollywood", "bollywood songs", 0xFFFFA726.toInt(), 0xFFE65100.toInt()),
-            Genre("Bangla", "bangla songs", 0xFF66BB6A.toInt(), 0xFF2E7D32.toInt()),
-            Genre("Rock", "rock hits", 0xFFEF5350.toInt(), 0xFFB71C1C.toInt()),
-            Genre("EDM", "edm hits", 0xFF26C6DA.toInt(), 0xFF00838F.toInt()),
-            Genre("Lofi", "lofi songs", 0xFF8D6E63.toInt(), 0xFF4E342E.toInt()),
-            Genre("Classical", "classical music", 0xFFAB47BC.toInt(), 0xFF6A1B9A.toInt()),
-            Genre("Indie", "indie songs", 0xFF42A5F5.toInt(), 0xFF1565C0.toInt()),
-            Genre("Devotional", "devotional songs", 0xFFFFB300.toInt(), 0xFFFF8F00.toInt()),
-            Genre("Instrumental", "instrumental music", 0xFF26A69A.toInt(), 0xFF00695C.toInt())
+        private val GENRE_COLORS = listOf(
+            0xFF1DB954 to 0xFF126B3A, 0xFFF06292 to 0xFFAD1457, 0xFF7E57C2 to 0xFF4527A0,
+            0xFFFFA726 to 0xFFE65100, 0xFF66BB6A to 0xFF2E7D32, 0xFFEF5350 to 0xFFB71C1C,
+            0xFF26C6DA to 0xFF00838F, 0xFF8D6E63 to 0xFF4E342E, 0xFFAB47BC to 0xFF6A1B9A,
+            0xFF42A5F5 to 0xFF1565C0, 0xFFFFB300 to 0xFFFF8F00, 0xFF26A69A to 0xFF00695C
         )
+
+        /** Genres from Settings (editable), each with a color from the palette. */
+        private val GENRES: List<Genre>
+            get() = com.play.tube.util.AppPrefs.musicGenres.mapIndexed { i, (name, query) ->
+                val (top, bottom) = GENRE_COLORS[i % GENRE_COLORS.size]
+                Genre(name, query.ifBlank { null }, top.toInt(), bottom.toInt())
+            }
     }
 }

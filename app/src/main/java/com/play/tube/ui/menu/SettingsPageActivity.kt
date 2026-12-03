@@ -735,6 +735,151 @@ class SettingsPageActivity : AppCompatActivity() {
             .show()
     }
 
+    // ----- Music genres -----
+
+    /** Add, edit, reorder and delete the genre tiles on the Müzik tab. */
+    private fun showMusicGenresSheet() {
+        val sheet = BottomSheetDialog(this)
+        val root = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(20), dp(16), dp(20), dp(28))
+        }
+        root.addView(TextView(this).apply {
+            text = "Müzik türleri"
+            textSize = 18f
+            setTextColor(getColor(R.color.on_surface))
+            setTypeface(null, Typeface.BOLD)
+        })
+        root.addView(TextView(this).apply {
+            text = "Düzenlemek için türe dokunun. ↑ yukarı taşır, ✕ siler."
+            textSize = 12.5f
+            setTextColor(getColor(R.color.on_surface_variant))
+            setPadding(0, dp(4), 0, dp(2))
+        })
+        val genres = AppPrefs.musicGenres
+        fun reopen() { sheet.dismiss(); render(); showMusicGenresSheet() }
+        genres.forEachIndexed { i, (name, query) ->
+            root.addView(LinearLayout(this).apply {
+                orientation = LinearLayout.HORIZONTAL
+                gravity = Gravity.CENTER_VERTICAL
+                setPadding(dp(14), dp(10), dp(6), dp(10))
+                background = GradientDrawable().apply {
+                    cornerRadius = dp(12).toFloat()
+                    setColor(Themes.elevatedColor(this@SettingsPageActivity))
+                }
+                layoutParams = LinearLayout.LayoutParams(
+                    ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+                ).also { it.topMargin = dp(8) }
+                setOnClickListener { sheet.dismiss(); showMusicGenreDialog(i) }
+                addView(LinearLayout(this@SettingsPageActivity).apply {
+                    orientation = LinearLayout.VERTICAL
+                    addView(TextView(this@SettingsPageActivity).apply {
+                        text = name; textSize = 15f
+                        setTextColor(getColor(R.color.on_surface)); setTypeface(null, Typeface.BOLD)
+                    })
+                    addView(TextView(this@SettingsPageActivity).apply {
+                        text = if (query.isBlank()) "Trend listesi" else "Arama: $query"
+                        textSize = 12f; setTextColor(getColor(R.color.on_surface_variant))
+                    })
+                }, LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f))
+                fun action(label: String, onClick: () -> Unit) = addView(TextView(this@SettingsPageActivity).apply {
+                    text = label; textSize = 18f; gravity = Gravity.CENTER
+                    setTextColor(getColor(R.color.on_surface_variant))
+                    setPadding(dp(10), dp(4), dp(10), dp(4))
+                    setOnClickListener { onClick() }
+                })
+                if (i > 0) action("↑") {
+                    val l = AppPrefs.musicGenres.toMutableList()
+                    val x = l.removeAt(i); l.add(i - 1, x)
+                    AppPrefs.musicGenres = l; reopen()
+                }
+                action("✕") {
+                    com.play.tube.ui.common.PremiumDialog(this@SettingsPageActivity)
+                        .setTitle("Türü sil")
+                        .setMessage("\"$name\" silinsin mi?")
+                        .setPositiveButton(android.R.string.ok) { _, _ ->
+                            AppPrefs.musicGenres = AppPrefs.musicGenres.filterIndexed { j, _ -> j != i }
+                            reopen()
+                        }
+                        .setNegativeButton(android.R.string.cancel, null)
+                        .show()
+                }
+            })
+        }
+        fun plain(label: String, onClick: () -> Unit) = root.addView(TextView(this).apply {
+            text = label; textSize = 15f
+            setTextColor(getColor(R.color.on_surface)); setTypeface(null, Typeface.BOLD)
+            setPadding(dp(14), dp(14), dp(14), dp(14))
+            background = GradientDrawable().apply {
+                cornerRadius = dp(12).toFloat(); setColor(Themes.elevatedColor(this@SettingsPageActivity))
+            }
+            layoutParams = LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT
+            ).also { it.topMargin = dp(10) }
+            setOnClickListener { onClick() }
+        })
+        plain("+  Tür ekle") { sheet.dismiss(); showMusicGenreDialog(-1) }
+        plain("Varsayılan türlere dön") {
+            AppPrefs.musicGenres = AppPrefs.DEFAULT_MUSIC_GENRES
+            Toast.makeText(this, "Varsayılan türler geri yüklendi", Toast.LENGTH_SHORT).show()
+            reopen()
+        }
+        val scroll = android.widget.ScrollView(this).apply { addView(root) }
+        sheet.setContentView(scroll)
+        sheet.behavior.peekHeight = dp(560)
+        sheet.show()
+    }
+
+    /** Add (index = -1) or edit a genre: its name and what it searches for. */
+    private fun showMusicGenreDialog(index: Int) {
+        val current = AppPrefs.musicGenres.getOrNull(index)
+        fun field(hintText: String, value: String) = android.widget.EditText(this).apply {
+            hint = hintText
+            setText(value)
+            setSingleLine()
+            setTextColor(getColor(R.color.on_surface))
+            setHintTextColor(getColor(R.color.on_surface_variant))
+            inputType = android.text.InputType.TYPE_CLASS_TEXT or android.text.InputType.TYPE_TEXT_FLAG_CAP_SENTENCES
+        }
+        val nameField = field("Tür adı (ör. Arabesk)", current?.first.orEmpty())
+        val queryField = field("Ne aransın? (ör. arabesk şarkılar)", current?.second.orEmpty())
+        val box = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            setPadding(dp(20), dp(8), dp(20), dp(4))
+            addView(nameField)
+            addView(queryField)
+            addView(TextView(this@SettingsPageActivity).apply {
+                text = "Arama boş bırakılırsa \"ad + şarkılar\" aranır."
+                textSize = 12f; setTextColor(getColor(R.color.on_surface_variant))
+                setPadding(dp(4), dp(6), 0, 0)
+            })
+        }
+        com.play.tube.ui.common.PremiumDialog(this)
+            .setTitle(if (current == null) "Tür ekle" else "Türü düzenle")
+            .setView(box)
+            .setPositiveButton(if (current == null) "Ekle" else "Kaydet") { _, _ ->
+                val name = nameField.text.toString().trim()
+                val wasTrend = current != null && current.second.isBlank()
+                val query = queryField.text.toString().trim().ifEmpty {
+                    if (wasTrend) "" else name.lowercase() + " şarkılar"
+                }
+                val list = AppPrefs.musicGenres.toMutableList()
+                when {
+                    name.isEmpty() -> Toast.makeText(this, "Tür adı boş olamaz", Toast.LENGTH_SHORT).show()
+                    list.withIndex().any { it.index != index && it.value.first.equals(name, true) } ->
+                        Toast.makeText(this, "Bu tür zaten var", Toast.LENGTH_SHORT).show()
+                    else -> {
+                        if (current == null) list.add(name to query) else list[index] = name to query
+                        AppPrefs.musicGenres = list
+                        render()
+                    }
+                }
+                showMusicGenresSheet()
+            }
+            .setNegativeButton(android.R.string.cancel) { _, _ -> showMusicGenresSheet() }
+            .show()
+    }
+
     // ----- Video -----
 
     private fun renderVideo(content: LinearLayout) {
@@ -805,6 +950,10 @@ class SettingsPageActivity : AppCompatActivity() {
     // ----- Music -----
 
     private fun renderMusic(content: LinearLayout) {
+        content.addView(sectionLabel("Türler"))
+        content.addView(
+            menuRow("Müzik türleri", "${AppPrefs.musicGenres.size} tür") { showMusicGenresSheet() }
+        )
         content.addView(sectionLabel(getString(R.string.section_sound)))
         content.addView(
             menuRow(getString(R.string.settings_audio_quality), audioQualityLabel()) {
@@ -968,6 +1117,7 @@ class SettingsPageActivity : AppCompatActivity() {
             getString(R.string.menu_clear_data) to R.drawable.ic_ln_trash,
             getString(R.string.about_row_title) to R.drawable.ic_ln_info,
             getString(R.string.settings_movie_categories) to R.drawable.ic_ln_grid,
+            "Müzik türleri" to R.drawable.ic_ln_music,
             getString(R.string.settings_audio_lang) to R.drawable.ic_ln_dub,
             getString(R.string.settings_default_quality_wifi) to R.drawable.ic_ln_quality,
             getString(R.string.settings_default_quality_data) to R.drawable.ic_ln_quality,
