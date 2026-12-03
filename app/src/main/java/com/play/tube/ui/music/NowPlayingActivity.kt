@@ -362,7 +362,7 @@ class NowPlayingActivity : AppCompatActivity() {
         val show = if (lyricsShown) binding.lyricsScroll else binding.art
         val hide = if (lyricsShown) binding.art else binding.lyricsScroll
         binding.cdHole.isVisible = !lyricsShown && style == AppPrefs.NP_DEFAULT
-        (turntable as View? ?: vinyl)?.let { t ->
+        (turntable as android.view.View? ?: vinyl)?.let { t ->
             t.animate().alpha(if (lyricsShown) 0f else 1f).setDuration(200)
                 .withEndAction { t.isVisible = !lyricsShown }.start()
             if (!lyricsShown) t.isVisible = true
