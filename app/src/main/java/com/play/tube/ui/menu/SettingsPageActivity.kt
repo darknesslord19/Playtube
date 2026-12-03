@@ -738,6 +738,7 @@ class SettingsPageActivity : AppCompatActivity() {
     private fun nowPlayingStyleLabel() = when (AppPrefs.nowPlayingStyle) {
         AppPrefs.NP_DARK -> "Darknes düzen"
         AppPrefs.NP_DARK_DECK -> "Darknes düzen 1"
+        AppPrefs.NP_DARK_VINYL -> "Darknes düzen 2"
         else -> "Varsayılan düzen"
     }
 
@@ -745,7 +746,8 @@ class SettingsPageActivity : AppCompatActivity() {
         val options = listOf(
             AppPrefs.NP_DEFAULT to "Varsayılan düzen  ·  dönen CD",
             AppPrefs.NP_DARK to "Darknes düzen  ·  büyük kapak, cam düğmeler",
-            AppPrefs.NP_DARK_DECK to "Darknes düzen 1  ·  pikap (plak ve kol)"
+            AppPrefs.NP_DARK_DECK to "Darknes düzen 1  ·  pikap (plak ve kol)",
+            AppPrefs.NP_DARK_VINYL to "Darknes düzen 2  ·  dönen renkli plak"
         )
         val current = options.indexOfFirst { it.first == AppPrefs.nowPlayingStyle }
         com.play.tube.ui.common.PremiumDialog(this)
@@ -977,6 +979,11 @@ class SettingsPageActivity : AppCompatActivity() {
     private fun renderMusic(content: LinearLayout) {
         content.addView(sectionLabel("Çalma ekranı"))
         content.addView(menuRow("Çalma ekranı düzeni", nowPlayingStyleLabel()) { showNowPlayingStylePicker() })
+        if (AppPrefs.nowPlayingStyle == AppPrefs.NP_DARK_VINYL) {
+            content.addView(menuRow("Plak rengi", com.play.tube.ui.music.VinylColors.label()) {
+                com.play.tube.ui.music.VinylColors.pick(this) { render() }
+            })
+        }
         content.addView(sectionLabel("Türler"))
         content.addView(
             menuRow("Müzik türleri", "${AppPrefs.musicGenres.size} tür") { showMusicGenresSheet() }
@@ -1146,6 +1153,7 @@ class SettingsPageActivity : AppCompatActivity() {
             getString(R.string.settings_movie_categories) to R.drawable.ic_ln_grid,
             "Müzik türleri" to R.drawable.ic_ln_music,
             "Çalma ekranı düzeni" to R.drawable.ic_ln_palette,
+            "Plak rengi" to R.drawable.ic_ln_palette,
             getString(R.string.settings_audio_lang) to R.drawable.ic_ln_dub,
             getString(R.string.settings_default_quality_wifi) to R.drawable.ic_ln_quality,
             getString(R.string.settings_default_quality_data) to R.drawable.ic_ln_quality,

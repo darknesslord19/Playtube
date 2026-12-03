@@ -322,6 +322,7 @@ class NowPlayingActivity : AppCompatActivity() {
         val base = Themes.color(this, R.attr.screenBg)
         val from = artTint
         artTint = target
+        if (target != 0 && AppPrefs.vinylColor == 0) vinyl?.discColor = target
         val anim = android.animation.ValueAnimator.ofFloat(0f, 1f).apply {
             duration = if (AppPrefs.animations) 650 else 0
             addUpdateListener {
@@ -361,7 +362,7 @@ class NowPlayingActivity : AppCompatActivity() {
         val show = if (lyricsShown) binding.lyricsScroll else binding.art
         val hide = if (lyricsShown) binding.art else binding.lyricsScroll
         binding.cdHole.isVisible = !lyricsShown && style == AppPrefs.NP_DEFAULT
-        turntable?.let { t ->
+        (turntable as View? ?: vinyl)?.let { t ->
             t.animate().alpha(if (lyricsShown) 0f else 1f).setDuration(200)
                 .withEndAction { t.isVisible = !lyricsShown }.start()
             if (!lyricsShown) t.isVisible = true
@@ -460,7 +461,11 @@ class NowPlayingActivity : AppCompatActivity() {
                 binding.art.animate().scaleX(sc).scaleY(sc).setDuration(350).start()
             }
             turntable?.setPlaying(isPlaying, animate = turntable?.isLaidOut == true)
-            binding.playPauseButton.setColorFilter(0xFF0A0A0C.toInt())
+            vinyl?.setPlaying(isPlaying)
+            binding.playPauseButton.setColorFilter(
+                if (style == AppPrefs.NP_DARK_VINYL) com.play.tube.ui.menu.ThemeActivity.onAccent(Themes.accentColor(this))
+                else 0xFF0A0A0C.toInt()
+            )
             return
         }
         spinTarget = if (AppPrefs.animations && isPlaying) SPIN_DEG_PER_SEC else 0f
@@ -471,6 +476,7 @@ class NowPlayingActivity : AppCompatActivity() {
 
     private val style: String = AppPrefs.nowPlayingStyle
     private var turntable: TurntableView? = null
+    private var vinyl: VinylView? = null
     private var speedButton: android.widget.ImageButton? = null
 
     private fun dpx(v: Int) = (v * resources.displayMetrics.density).toInt()
@@ -517,6 +523,34 @@ class NowPlayingActivity : AppCompatActivity() {
         tool(R.drawable.ic_ln_share, "Paylaş") { shareSong() }
         bindSpeed()
 
+        if (style == AppPrefs.NP_DARK_VINYL) {
+            b.art.isVisible = false
+            val accent = Themes.accentColor(this)
+            val v = VinylView(this).apply {
+                this.accent = accent
+                discColor = AppPrefs.vinylColor.takeIf { it != 0 } ?: (artTint.takeIf { it != 0 } ?: 0xFFC2185B.toInt())
+                contentDescription = "Plak. Rengini değiştirmek için basılı tutun"
+                isClickable = true
+                setOnClickListener { b.playPauseButton.performClick() }
+                setOnLongClickListener {
+                    VinylColors.pick(this@NowPlayingActivity) {
+                        discColor = AppPrefs.vinylColor.takeIf { it != 0 } ?: (artTint.takeIf { it != 0 } ?: discColor)
+                    }
+                    true
+                }
+            }
+            b.artContainer.addView(v, 0, android.widget.FrameLayout.LayoutParams(
+                android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+                android.view.ViewGroup.LayoutParams.MATCH_PARENT,
+                android.view.Gravity.CENTER
+            ))
+            vinyl = v
+            // Coloured play button in this look.
+            b.playPauseButton.background = android.graphics.drawable.GradientDrawable().apply {
+                shape = android.graphics.drawable.GradientDrawable.OVAL; setColor(accent)
+            }
+            b.playPauseButton.setColorFilter(com.play.tube.ui.menu.ThemeActivity.onAccent(accent))
+        }
         if (style == AppPrefs.NP_DARK_DECK) {
             b.art.isVisible = false
             val t = TurntableView(this).apply {

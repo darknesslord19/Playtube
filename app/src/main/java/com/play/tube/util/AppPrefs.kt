@@ -247,6 +247,12 @@ object AppPrefs {
     const val NP_DEFAULT = "default"
     const val NP_DARK = "darkness"
     const val NP_DARK_DECK = "darkness_deck"
+    const val NP_DARK_VINYL = "darkness_vinyl"
+
+    /** Plak rengi for "Darknes düzen 2": 0 = automatic (from the song cover). */
+    var vinylColor: Int
+        get() = sp.getInt("vinyl_color", 0)
+        set(value) { sp.edit().putInt("vinyl_color", value).apply() }
 
     /** Müzik çalma ekranı görünümü: Varsayılan / Darknes düzen / Darknes düzen 1 (pikap). */
     var nowPlayingStyle: String
