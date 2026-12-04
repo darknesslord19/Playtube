@@ -233,6 +233,10 @@ class MusicFragment : Fragment() {
                     }
                 ))
                 elevation = dp(6).toFloat()
+                // The clef glyph is taller than its text box: don't cut it at the
+                // box edge, only at the card's rounded outline.
+                clipChildren = false
+                clipToPadding = false
                 clipToOutline = true
                 outlineProvider = ViewOutlineProvider.BACKGROUND
                 isClickable = true
@@ -247,18 +251,19 @@ class MusicFragment : Fragment() {
                 addView(
                     TextView(ctx).apply {
                         text = if (hasClef) clef else "♫"
-                        textSize = if (hasClef) 94f else 72f
+                        textSize = if (hasClef) 66f else 60f
+                        includeFontPadding = true
+                        setPadding(0, dp(16), 0, dp(16))
                         setTextColor(genre.mark)
                         alpha = 0.48f
                         rotation = -5f
-                        includeFontPadding = false
                         setShadowLayer(dp(8).toFloat(), 0f, dp(1).toFloat(), genre.mark)
                         importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
                     },
                     FrameLayout.LayoutParams(
                         ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT,
-                        Gravity.END or Gravity.BOTTOM
-                    ).apply { marginEnd = dp(9); bottomMargin = -dp(if (hasClef) 26 else 14) }
+                        Gravity.END or Gravity.CENTER_VERTICAL
+                    ).apply { marginEnd = dp(10) }
                 )
                 addView(
                     LinearLayout(ctx).apply {
