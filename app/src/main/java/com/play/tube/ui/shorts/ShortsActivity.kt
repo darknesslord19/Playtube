@@ -111,6 +111,7 @@ class ShortsActivity : AppCompatActivity() {
             }
 
             override fun onIsPlayingChanged(isPlaying: Boolean) {
+                currentHolder()?.spin?.let { if (isPlaying) { if (it.isPaused) it.resume() else if (!it.isStarted) it.start() } else it.pause() }
                 currentHolder()?.paused?.isVisible = !isPlaying && player.playbackState == Player.STATE_READY && !player.playWhenReady
             }
 
@@ -261,9 +262,26 @@ class ShortsActivity : AppCompatActivity() {
             h.avatar.load(c.uploaderAvatarUrl) { transformations(coil.transform.CircleCropTransformation()) }
             h.channel.load(c.uploaderAvatarUrl)
         }
-        h.save.isSelected = LocalStore.isFavorite(this, items[current].url)
-        h.save.text = if (h.save.isSelected) "Kaydedildi" else "Kaydet"
+        val fav = LocalStore.isFavorite(this, items[current].url)
+        h.saveBox.isSelected = fav
+        h.save.text = if (fav) "Kaydedildi" else "Kaydet"
+        // The reel feed may not know the channel: take it from the video itself.
+        if (c.uploaderName.isNotBlank()) {
+            h.author.text = handle(c.uploaderName)
+            h.music.text = "Orijinal ses · ${c.uploaderName}"
+            if (items[current].title.isBlank() && c.title.isNotBlank()) h.title.text = c.title
+        }
+        val subbed = c.uploaderUrl.isNotBlank() && LocalStore.isSubscribed(this, c.uploaderUrl)
+        h.subscribe.isSelected = subbed
+        h.subscribe.text = if (subbed) "Abonesin" else "Abone ol"
+        channelNames[items[current].url] = c.uploaderName
+        channelAvatars[items[current].url] = c.uploaderAvatarUrl
     }
+
+    private val channelNames = HashMap<String, String>()
+    private val channelAvatars = HashMap<String, String>()
+
+    private fun handle(name: String) = if (name.isBlank()) "" else "@" + name.replace(" ", "").lowercase()
 
     private fun compact(n: Long): String = when {
         n >= 1_000_000_000 -> String.format("%.1f Mr", n / 1e9)
@@ -278,7 +296,7 @@ class ShortsActivity : AppCompatActivity() {
             ACT_COMMENT -> CommentsSheet(this, lifecycleScope, m.url, null).show()
             ACT_SAVE -> {
                 val fav = LocalStore.toggleFavorite(this, VideoEntry(m.url, m.title, m.uploader, m.thumbnailUrl, m.durationSec))
-                currentHolder()?.save?.let { it.isSelected = fav; it.text = if (fav) "Kaydedildi" else "Kaydet" }
+                currentHolder()?.let { it.saveBox.isSelected = fav; it.save.text = if (fav) "Kaydedildi" else "Kaydet" }
                 Toast.makeText(this, if (fav) R.string.added_to_favorites else R.string.removed_from_favorites, Toast.LENGTH_SHORT).show()
             }
             ACT_SHARE -> startActivity(Intent.createChooser(
@@ -286,6 +304,14 @@ class ShortsActivity : AppCompatActivity() {
                 getString(R.string.share_via)))
             ACT_CHANNEL -> channelUrls[m.url]?.takeIf { it.isNotBlank() }?.let {
                 player.pause(); ChannelActivity.start(this, it, m.uploader)
+            }
+            ACT_SUBSCRIBE -> {
+                val url = channelUrls[m.url]?.takeIf { it.isNotBlank() } ?: return
+                val name = channelNames[m.url].orEmpty().ifBlank { m.uploader }
+                val on = LocalStore.toggleSubscription(this,
+                    com.play.tube.data.ChannelEntry(url, name, channelAvatars[m.url].orEmpty(), 0L))
+                currentHolder()?.subscribe?.let { it.isSelected = on; it.text = if (on) "Abonesin" else "Abone ol" }
+                Toast.makeText(this, if (on) "Abone olundu" else "Abonelikten çıkıldı", Toast.LENGTH_SHORT).show()
             }
             ACT_LIKE -> Toast.makeText(this, "Beğeni için YouTube hesabı gerekir", Toast.LENGTH_SHORT).show()
         }
@@ -358,6 +384,11 @@ class ShortsActivity : AppCompatActivity() {
             val like: TextView = v.findViewById(R.id.actLike)
             val save: TextView = v.findViewById(R.id.actSave)
             val channel: ImageView = v.findViewById(R.id.actChannel)
+            val disc: View = v.findViewById(R.id.actChannelDisc)
+            val saveBox: View = v.findViewById(R.id.actSaveBox)
+            val music: TextView = v.findViewById(R.id.shortMusic)
+            val subscribe: TextView = v.findViewById(R.id.shortSubscribe)
+            var spin: android.animation.ObjectAnimator? = null
             val progress: ProgressBar = v.findViewById(R.id.shortProgress)
         }
 
@@ -374,15 +405,26 @@ class ShortsActivity : AppCompatActivity() {
                 val p = vh.bindingAdapterPosition
                 if (p != RecyclerView.NO_POSITION) onAction(p, act)
             }
-            bind(R.id.actLike, ACT_LIKE); bind(R.id.actComment, ACT_COMMENT); bind(R.id.actSave, ACT_SAVE)
-            bind(R.id.actShare, ACT_SHARE); bind(R.id.actChannel, ACT_CHANNEL); bind(R.id.shortChannelRow, ACT_CHANNEL)
+            bind(R.id.actLikeBox, ACT_LIKE); bind(R.id.actCommentBox, ACT_COMMENT); bind(R.id.actSaveBox, ACT_SAVE)
+            bind(R.id.actShareBox, ACT_SHARE); bind(R.id.actChannelDisc, ACT_CHANNEL)
+            bind(R.id.shortAvatar, ACT_CHANNEL); bind(R.id.shortAuthor, ACT_CHANNEL); bind(R.id.shortSubscribe, ACT_SUBSCRIBE)
+            // round channel disc turns slowly while the short plays
+            vh.spin = android.animation.ObjectAnimator.ofFloat(vh.disc, View.ROTATION, 0f, 360f).apply {
+                duration = 5000; repeatCount = android.animation.ValueAnimator.INFINITE
+                interpolator = android.view.animation.LinearInterpolator()
+            }
             return vh
         }
 
         override fun onBindViewHolder(h: VH, position: Int) {
             val m = data[position]
             h.title.text = m.title
-            h.author.text = "@" + m.uploader.replace(" ", "").lowercase()
+            h.author.text = handle(m.uploader)
+            h.music.text = if (m.uploader.isNotBlank()) "Orijinal ses · ${m.uploader}" else "Orijinal ses"
+            h.subscribe.isSelected = false
+            h.subscribe.text = "Abone ol"
+            h.saveBox.isSelected = false
+            h.spin?.cancel(); h.disc.rotation = 0f
             h.thumb.isVisible = true
             h.error.isVisible = false
             h.paused.isVisible = false
@@ -414,6 +456,7 @@ class ShortsActivity : AppCompatActivity() {
         const val ACT_SAVE = 2
         const val ACT_SHARE = 3
         const val ACT_CHANNEL = 4
+        const val ACT_SUBSCRIBE = 5
 
         fun start(ctx: Context, items: List<VideoUiModel>, index: Int, source: ShortsSource?) {
             ShortsFeed.items = items

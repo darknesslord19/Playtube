@@ -105,6 +105,7 @@ class StreamCatalog(info: StreamInfo) {
     val name: String = info.name ?: ""
     val uploaderUrl: String = info.uploaderUrl ?: ""
     val uploaderName: String = info.uploaderName ?: ""
+    val title: String = info.name ?: ""
     val uploaderAvatarUrl: String = info.uploaderAvatars.maxByOrNull { it.height }?.url.orEmpty()
     val viewCount: Long = info.viewCount
     val durationSec: Long = info.duration
