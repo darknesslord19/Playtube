@@ -419,7 +419,7 @@ class ShortsActivity : AppCompatActivity() {
         override fun onBindViewHolder(h: VH, position: Int) {
             val m = data[position]
             h.title.text = m.title
-            h.author.text = handle(m.uploader)
+            h.author.text = if (m.uploader.isBlank()) "" else "@" + m.uploader.replace(" ", "").lowercase()
             h.music.text = if (m.uploader.isNotBlank()) "Orijinal ses · ${m.uploader}" else "Orijinal ses"
             h.subscribe.isSelected = false
             h.subscribe.text = "Abone ol"
