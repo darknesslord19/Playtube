@@ -260,7 +260,7 @@ class ShortsActivity : AppCompatActivity() {
         if (c.likeCount > 0) h.like.text = compact(c.likeCount)
         if (c.uploaderAvatarUrl.isNotBlank()) {
             h.avatar.load(c.uploaderAvatarUrl) { transformations(coil.transform.CircleCropTransformation()) }
-            h.channel.load(c.uploaderAvatarUrl)
+            h.channel.load(c.uploaderAvatarUrl) { transformations(coil.transform.CircleCropTransformation()) }
         }
         val fav = LocalStore.isFavorite(this, items[current].url)
         h.saveBox.isSelected = fav
@@ -409,6 +409,11 @@ class ShortsActivity : AppCompatActivity() {
             bind(R.id.actShareBox, ACT_SHARE); bind(R.id.actChannelDisc, ACT_CHANNEL)
             bind(R.id.shortAvatar, ACT_CHANNEL); bind(R.id.shortAuthor, ACT_CHANNEL); bind(R.id.shortSubscribe, ACT_SUBSCRIBE)
             // round channel disc turns slowly while the short plays
+            // Keep the turning picture inside the round disc (clipToOutline needs API 31 in XML).
+            vh.disc.outlineProvider = android.view.ViewOutlineProvider.BACKGROUND
+            vh.disc.clipToOutline = true
+            vh.channel.outlineProvider = android.view.ViewOutlineProvider.BACKGROUND
+            vh.channel.clipToOutline = true
             vh.spin = android.animation.ObjectAnimator.ofFloat(vh.disc, View.ROTATION, 0f, 360f).apply {
                 duration = 5000; repeatCount = android.animation.ValueAnimator.INFINITE
                 interpolator = android.view.animation.LinearInterpolator()
@@ -437,7 +442,7 @@ class ShortsActivity : AppCompatActivity() {
             h.channel.setImageDrawable(null)
             if (m.uploaderAvatarUrl.isNotBlank()) {
                 h.avatar.load(m.uploaderAvatarUrl) { transformations(coil.transform.CircleCropTransformation()) }
-                h.channel.load(m.uploaderAvatarUrl)
+                h.channel.load(m.uploaderAvatarUrl) { transformations(coil.transform.CircleCropTransformation()) }
             }
         }
 

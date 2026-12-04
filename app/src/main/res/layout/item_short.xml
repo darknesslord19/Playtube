@@ -288,6 +288,7 @@
                 android:layout_width="48dp"
                 android:layout_height="48dp"
                 android:background="@drawable/bg_short_disc"
+                android:clipToOutline="true"
                 android:contentDescription="Kanal"
                 android:padding="7dp">
 
@@ -295,6 +296,8 @@
                     android:id="@+id/actChannel"
                     android:layout_width="match_parent"
                     android:layout_height="match_parent"
+                    android:background="@drawable/bg_short_avatar_ring"
+                    android:clipToOutline="true"
                     android:importantForAccessibility="no"
                     android:scaleType="centerCrop" />
             </FrameLayout>
