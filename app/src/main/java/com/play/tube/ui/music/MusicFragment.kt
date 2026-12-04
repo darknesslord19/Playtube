@@ -245,25 +245,18 @@ class MusicFragment : Fragment() {
                     android.content.res.ColorStateList.valueOf(0x33FFFFFF), null,
                     GradientDrawable().apply { cornerRadius = r; setColor(Color.WHITE) })
 
-                // Glowing treble clef in the corner (music note if the font lacks it).
-                val clef = "\uD834\uDD1E"
-                val hasClef = android.graphics.Paint().hasGlyph(clef)
+                // Treble clef (the user's own artwork), tinted with the tile's glow colour.
                 addView(
-                    TextView(ctx).apply {
-                        text = if (hasClef) clef else "♫"
-                        textSize = if (hasClef) 66f else 60f
-                        includeFontPadding = true
-                        setPadding(0, dp(16), 0, dp(16))
-                        setTextColor(genre.mark)
-                        alpha = 0.48f
+                    ImageView(ctx).apply {
+                        setImageResource(R.drawable.ic_clef)
+                        setColorFilter(genre.mark)
+                        alpha = 0.5f
                         rotation = -5f
-                        setShadowLayer(dp(8).toFloat(), 0f, dp(1).toFloat(), genre.mark)
+                        scaleType = ImageView.ScaleType.FIT_CENTER
                         importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
                     },
-                    FrameLayout.LayoutParams(
-                        ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT,
-                        Gravity.END or Gravity.CENTER_VERTICAL
-                    ).apply { marginEnd = dp(10) }
+                    FrameLayout.LayoutParams(dp(48), dp(96), Gravity.END or Gravity.CENTER_VERTICAL)
+                        .apply { marginEnd = dp(12) }
                 )
                 addView(
                     LinearLayout(ctx).apply {
