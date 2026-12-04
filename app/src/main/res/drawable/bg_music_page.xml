@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Music tab: soft green glow top-left, purple glow right (Music Glass design). -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item><shape><solid android:color="?attr/screenBg"/></shape></item>
+    <item android:bottom="-400dp"><shape><gradient android:type="radial" android:centerX="0.08" android:centerY="0.04" android:gradientRadius="300dp" android:startColor="#1F18BF6E" android:endColor="#0018BF6E"/></shape></item>
+    <item android:bottom="-400dp"><shape><gradient android:type="radial" android:centerX="0.95" android:centerY="0.16" android:gradientRadius="320dp" android:startColor="#1F8747FF" android:endColor="#008747FF"/></shape></item>
+</layer-list>

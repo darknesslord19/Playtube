@@ -34,7 +34,7 @@ import com.play.tube.util.Net
 import com.play.tube.util.Thumbs
 import kotlinx.coroutines.launch
 
-private data class Genre(val label: String, val query: String?, val top: Int, val bottom: Int)
+private data class Genre(val label: String, val query: String?, val top: Int, val bottom: Int, val mark: Int = Color.WHITE, val subtitle: String = "")
 
 /**
  * Modern music home: time-of-day greeting, search field, quick access tiles
@@ -207,48 +207,83 @@ class MusicFragment : Fragment() {
         genresShown = com.play.tube.util.AppPrefs.musicGenres
         val grid = binding.genreGrid
         grid.removeAllViews()
-        val margin = dp(6)
+        binding.genreCount.text = "${GENRES.size} TÜR"
+        val margin = dp(13)
         GENRES.forEach { genre ->
             val ctx = requireContext()
             val tile = FrameLayout(ctx).apply {
-                minimumHeight = dp(84)
-                background = GradientDrawable().apply {
-                    orientation = GradientDrawable.Orientation.TL_BR
-                    cornerRadius = dp(16).toFloat()
-                    colors = intArrayOf(genre.top, genre.bottom)
-                }
-                // Clip the decorative note to the rounded corners.
+                minimumHeight = dp(112)
+                val r = dp(23).toFloat()
+                // Gradient body, a light sheen from the top-left, hairline white edge.
+                background = android.graphics.drawable.LayerDrawable(arrayOf(
+                    GradientDrawable().apply {
+                        orientation = GradientDrawable.Orientation.TL_BR
+                        cornerRadius = r
+                        colors = intArrayOf(genre.top, genre.bottom)
+                    },
+                    GradientDrawable().apply {
+                        orientation = GradientDrawable.Orientation.TL_BR
+                        cornerRadius = r
+                        colors = intArrayOf(0x22FFFFFF, 0x00FFFFFF, 0x13000000)
+                    },
+                    GradientDrawable().apply {
+                        cornerRadius = r
+                        setColor(Color.TRANSPARENT)
+                        setStroke(dp(1), 0x2EFFFFFF)
+                    }
+                ))
+                elevation = dp(6).toFloat()
                 clipToOutline = true
                 outlineProvider = ViewOutlineProvider.BACKGROUND
                 isClickable = true
                 isFocusable = true
+                foreground = android.graphics.drawable.RippleDrawable(
+                    android.content.res.ColorStateList.valueOf(0x33FFFFFF), null,
+                    GradientDrawable().apply { cornerRadius = r; setColor(Color.WHITE) })
 
-                // Big faded note peeking out of the corner.
-                addView(
-                    ImageView(ctx).apply {
-                        setImageResource(R.drawable.ic_music_note)
-                        setColorFilter(Color.WHITE)
-                        alpha = 0.22f
-                        rotation = 22f
-                        importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
-                    },
-                    FrameLayout.LayoutParams(dp(64), dp(64), Gravity.END or Gravity.BOTTOM).apply {
-                        marginEnd = -dp(8)
-                        bottomMargin = -dp(10)
-                    }
-                )
+                // Glowing treble clef in the corner (music note if the font lacks it).
+                val clef = "\uD834\uDD1E"
+                val hasClef = android.graphics.Paint().hasGlyph(clef)
                 addView(
                     TextView(ctx).apply {
-                        text = genre.label
-                        textSize = 16f
-                        setTextColor(Color.WHITE)
-                        setTypeface(null, android.graphics.Typeface.BOLD)
+                        text = if (hasClef) clef else "♫"
+                        textSize = if (hasClef) 94f else 72f
+                        setTextColor(genre.mark)
+                        alpha = 0.48f
+                        rotation = -5f
+                        includeFontPadding = false
+                        setShadowLayer(dp(8).toFloat(), 0f, dp(1).toFloat(), genre.mark)
+                        importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
                     },
                     FrameLayout.LayoutParams(
-                        ViewGroup.LayoutParams.WRAP_CONTENT,
+                        ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT,
+                        Gravity.END or Gravity.BOTTOM
+                    ).apply { marginEnd = dp(9); bottomMargin = -dp(if (hasClef) 26 else 14) }
+                )
+                addView(
+                    LinearLayout(ctx).apply {
+                        orientation = LinearLayout.VERTICAL
+                        addView(TextView(ctx).apply {
+                            text = genre.label
+                            textSize = 18f
+                            letterSpacing = -0.015f
+                            setTextColor(Color.WHITE)
+                            typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.BOLD)
+                        })
+                        addView(TextView(ctx).apply {
+                            text = genre.subtitle.uppercase(java.util.Locale("tr"))
+                            textSize = 10f
+                            letterSpacing = 0.14f
+                            setTextColor(0xA8FFFFFF.toInt())
+                            typeface = android.graphics.Typeface.create("sans-serif-medium", android.graphics.Typeface.NORMAL)
+                            setPadding(0, dp(7), dp(40), 0)
+                        })
+                    },
+                    FrameLayout.LayoutParams(
+                        ViewGroup.LayoutParams.MATCH_PARENT,
                         ViewGroup.LayoutParams.WRAP_CONTENT,
                         Gravity.START or Gravity.TOP
-                    ).apply { setMargins(dp(14), dp(14), dp(14), dp(14)) }
+                    ).apply { setMargins(dp(17), dp(19), dp(14), dp(14)) }
                 )
                 setOnClickListener {
                     if (genre.query == null) {
@@ -266,8 +301,8 @@ class MusicFragment : Fragment() {
                 width = 0
                 height = ViewGroup.LayoutParams.WRAP_CONTENT
                 columnSpec = GridLayout.spec(GridLayout.UNDEFINED, 1f)
-                topMargin = margin
-                bottomMargin = margin
+                topMargin = margin / 2
+                bottomMargin = margin / 2
                 marginStart = margin / 2
                 marginEnd = margin / 2
             }
@@ -285,18 +320,30 @@ class MusicFragment : Fragment() {
     }
 
     companion object {
+        /** Music Glass palette: top colour, bottom colour, glowing clef colour. */
         private val GENRE_COLORS = listOf(
-            0xFF1DB954 to 0xFF126B3A, 0xFFF06292 to 0xFFAD1457, 0xFF7E57C2 to 0xFF4527A0,
-            0xFFFFA726 to 0xFFE65100, 0xFF66BB6A to 0xFF2E7D32, 0xFFEF5350 to 0xFFB71C1C,
-            0xFF26C6DA to 0xFF00838F, 0xFF8D6E63 to 0xFF4E342E, 0xFFAB47BC to 0xFF6A1B9A,
-            0xFF42A5F5 to 0xFF1565C0, 0xFFFFB300 to 0xFFFF8F00, 0xFF26A69A to 0xFF00695C
+            Triple(0xFF22C875, 0xFF087B4A, 0xFFA9FFCF), Triple(0xFFEC4D91, 0xFFA80D59, 0xFFFFD0E5),
+            Triple(0xFF8954DF, 0xFF4523A1, 0xFFDFC7FF), Triple(0xFFFF9B17, 0xFFED4C0C, 0xFFFFE0A8),
+            Triple(0xFF5AB96C, 0xFF16733B, 0xFFD4FFD9), Triple(0xFFF0444B, 0xFFA80E20, 0xFFFFC6CB),
+            Triple(0xFF19C2D0, 0xFF087B91, 0xFFC6FBFF), Triple(0xFF8A6B60, 0xFF49342F, 0xFFF1D9D0),
+            Triple(0xFFC044CF, 0xFF67128D, 0xFFF3C5FF), Triple(0xFF3798ED, 0xFF1454AE, 0xFFC5E6FF),
+            Triple(0xFFFFB900, 0xFFF07B00, 0xFFFFF0B5), Triple(0xFF22B5A0, 0xFF087466, 0xFFBFFFF2)
+        )
+
+        private val SUBTITLES = mapOf(
+            "trend" to "Popüler seçimler", "türkçe pop" to "En sevilenler", "pop" to "Pop müzik",
+            "rap" to "Ritmi yakala", "rock" to "Güçlü sound", "arabesk" to "Arabesk seçkisi",
+            "halk müziği" to "Geleneksel ezgiler", "slow" to "Sakin melodiler",
+            "elektronik" to "Elektronik ritimler", "lofi" to "Odaklan ve dinle",
+            "klasik" to "Zamansız eserler", "enstrümantal" to "Sözsüz müzik", "arabesk rap" to "Yeni nesil sound"
         )
 
         /** Genres from Settings (editable), each with a color from the palette. */
         private val GENRES: List<Genre>
             get() = com.play.tube.util.AppPrefs.musicGenres.mapIndexed { i, (name, query) ->
-                val (top, bottom) = GENRE_COLORS[i % GENRE_COLORS.size]
-                Genre(name, query.ifBlank { null }, top.toInt(), bottom.toInt())
+                val (top, bottom, mark) = GENRE_COLORS[i % GENRE_COLORS.size]
+                Genre(name, query.ifBlank { null }, top.toInt(), bottom.toInt(), mark.toInt(),
+                    SUBTITLES[name.lowercase(java.util.Locale("tr"))] ?: "Müzik seçkisi")
             }
     }
 }
